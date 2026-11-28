@@ -1,6 +1,10 @@
 #pragma once
 #include "audio/sound.h"
+#include "primitive/axis_aligned_rectangle.h"
 #include "render/renderer2d.h"
+
+// Loading areas: an evogine editor scene (resources/scenes/<name>.scene.json) for the objects and
+// the Tiled map it names for the tiles. What the objects do is up to the scripts (scripts/).
 
 #include "compiled/warning_off.h"
 #include <string>
@@ -39,6 +43,8 @@ struct Map
 {
     std::string name;
     std::string title;
+    // Track name from the scene's MapInfo ("village", ... or "none")
+    std::string musicName;
     Int32 width = 0;
     Int32 height = 0;
     std::vector<UInt16> ground;
@@ -61,7 +67,9 @@ struct Map
 
 Bool LoadTileInfo(TileInfo &info);
 Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer, Map &out);
-Bool IsSolidTile(const Map &map, Int32 tx, Int32 ty);
-// True if the box [x0,x1)x[y0,y1) (game pixels) overlaps a solid tile or leaves the map.
-Bool BoxHitsTiles(const Map &map, Float x0, Float y0, Float x1, Float y1);
+
+// Dungeon rooms: a grid of screen-sized rooms, numbered row by row
+Int32 RoomAt(const Map &map, Float x, Float y);
+// The room's rectangle in pixels
+primitive::AxisAlignedRectangle RoomBounds(const Map &map, Int32 room);
 } // namespace smallcap

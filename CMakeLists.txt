@@ -34,10 +34,21 @@ set(IMGUI_EXTENSION_ENABLED OFF CACHE BOOL "Enable feature" FORCE)
 # Menus, dialog boxes and the HUD are RmlUi documents (resources/ui).
 set(UI_ENABLED ON CACHE BOOL "Enable feature" FORCE)
 set(UI_BACKEND rmlui CACHE STRING "Set backend" FORCE)
+# Gameplay is written in Haxe (scripts/) and runs on QuickJS.
+set(SCRIPT_ENABLED ON CACHE BOOL "Enable feature" FORCE)
+set(SCRIPT_BACKEND quickjs CACHE STRING "Set backend" FORCE)
+set(HAXE_EXTENSION_ENABLED ON CACHE BOOL "Enable feature" FORCE)
+# Collisions: physics2d's CollisionWorld on Box2D
+set(PHYSICS2D_ENABLED ON CACHE BOOL "Enable feature" FORCE)
+set(PHYSICS2D_BACKEND box2d CACHE STRING "Set backend" FORCE)
 
 add_subdirectory(evogine/src engine_build)
 
 target_link_libraries(small-cap PRIVATE evogine)
+# scripts/build.hxml -> resources/scripts/game.js, read through the game:// mount
+evogine_add_haxe_scripts(small-cap
+        HXML "${CMAKE_CURRENT_LIST_DIR}/scripts/build.hxml"
+        OUTPUT "${CMAKE_CURRENT_LIST_DIR}/resources/scripts/game.js")
 # RmlUi reads the UI documents straight from the file system: the preloaded /game mount on the
 # web, the source tree natively.
 if(EMSCRIPTEN)

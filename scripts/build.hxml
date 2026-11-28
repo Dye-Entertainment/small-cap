@@ -1,0 +1,10 @@
+# Small Cap's gameplay scripts: Haxe compiled to one JavaScript file that the game runs on QuickJS.
+# CMake builds this before the game (evogine_add_haxe_scripts); run `haxe build.hxml` from this
+# folder while the game runs and it reloads the scripts in place.
+-cp src
+-cp ../evogine/src/backend/haxe/script/library
+-main Main
+-D js-es=6
+-D analyzer-optimize
+-dce full
+--js ../resources/scripts/game.js

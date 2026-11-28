@@ -6,3 +6,4 @@ __pycache__/
 /site/
 /resources/templates/
 /build-*.log
+/resources/scripts/game.js

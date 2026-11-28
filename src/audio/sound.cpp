@@ -143,4 +143,29 @@ void PlayMusic(const Music music)
         ma_sound_set_volume(sound, 0.5f);
     }
 }
+void PlaySfx(const std::string_view name, const Float volume, const Float pitch)
+{
+    for (size_t i = 0; i < SFX_INFO.size(); ++i)
+    {
+        if (name == SFX_INFO[i].file)
+        {
+            PlaySfx(static_cast<Sfx>(i), volume, pitch);
+            return;
+        }
+    }
+    LOGWARNING("Unknown sound effect %.*s", static_cast<Int32>(name.size()), name.data());
+}
+
+void PlayMusic(const std::string_view name)
+{
+    for (size_t i = 1; i < MUSIC_FILES.size(); ++i)
+    {
+        if (name == MUSIC_FILES[i])
+        {
+            PlayMusic(static_cast<Music>(i));
+            return;
+        }
+    }
+    PlayMusic(Music::NONE);
+}
 } // namespace smallcap
