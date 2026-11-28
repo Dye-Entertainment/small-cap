@@ -3,6 +3,8 @@ package game;
 import game.Request.RequestType;
 import game.objects.Block;
 import game.objects.Door;
+import evogine.Physics2D;
+import native.NativeCamera;
 import render.DrawOptions;
 import render.Gfx;
 
@@ -45,7 +47,10 @@ private class SwordPose {
 /** Pip: moving, the sword, rolling, getting hurt, and how all of that looks **/
 class Player {
 	static inline var HALF_WIDTH = 5.0;
+	/** The feet, which walk into things **/
 	static inline var HEIGHT = 8.0;
+	/** The body, which gets hurt **/
+	static inline var BODY_HEIGHT = 13.0;
 	static inline var SWING_TIME = 0.22;
 	static inline var SPIN_TIME = 0.45;
 	static inline var CHARGE_TIME = 0.7;
@@ -82,11 +87,21 @@ class Player {
 	public var scale = 1.0;
 	public var swingStamp = 0;
 	public var holdItem = "";
+	/** Colliders in the physics2d world: the feet (Collision.PLAYER) and body (PLAYER_HURT) **/
+	public var feet = 0;
+	public var body = 0;
 
 	public function new() {}
 
-	public inline function box():Box {
-		return new Box(x - HALF_WIDTH, y - HEIGHT, x + HALF_WIDTH, y);
+	/** New colliders in the area's fresh collision world **/
+	public function addColliders():Void {
+		feet = Physics2D.addBox(x - HALF_WIDTH, y - HEIGHT, x + HALF_WIDTH, y, Collision.PLAYER, 0);
+		body = Physics2D.addBox(x - HALF_WIDTH, y - BODY_HEIGHT, x + HALF_WIDTH, y, Collision.PLAYER_HURT, 0);
+	}
+
+	public function syncColliders():Void {
+		Physics2D.setBox(feet, x - HALF_WIDTH, y - HEIGHT, x + HALF_WIDTH, y);
+		Physics2D.setBox(body, x - HALF_WIDTH, y - BODY_HEIGHT, x + HALF_WIDTH, y);
 	}
 
 	/** Stands up fresh at a spawn point **/
@@ -99,43 +114,15 @@ class Player {
 		knockY = 0.0;
 	}
 
-	function blocked(world:World, px:Float, py:Float):Bool {
-		return world.boxBlocked(px - HALF_WIDTH, py - HEIGHT, px + HALF_WIDTH, py, null, true);
-	}
-
-	/** Moves along one axis pixel by pixel, sliding around corners; false when it hit something **/
+	/**
+		Moves along one axis pixel by pixel, sliding around corners up to 6 pixels away; false when
+		it hit something
+	**/
 	function moveAxis(world:World, dx:Float, dy:Float):Bool {
-		var steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
-		if (steps <= 0) {
-			return true;
-		}
-		var sx = dx / steps;
-		var sy = dy / steps;
-		for (i in 0...steps) {
-			if (!blocked(world, x + sx, y + sy)) {
-				x += sx;
-				y += sy;
-				continue;
-			}
-			// If a small sideways shift frees the way, nudge toward it
-			for (off in 1...7) {
-				for (sign in [-1, 1]) {
-					var ox:Float = sx == 0.0 ? off * sign : 0.0;
-					var oy:Float = sy == 0.0 ? off * sign : 0.0;
-					if (!blocked(world, x + ox, y + oy) && !blocked(world, x + ox + sx, y + oy + sy)) {
-						var nx = sx == 0.0 ? sign * 0.75 : 0.0;
-						var ny = sy == 0.0 ? sign * 0.75 : 0.0;
-						if (!blocked(world, x + nx, y + ny)) {
-							x += nx;
-							y += ny;
-						}
-						return false;
-					}
-				}
-			}
-			return false;
-		}
-		return true;
+		var result = Physics2D.move(x - HALF_WIDTH, y - HEIGHT, x + HALF_WIDTH, y, dx, dy, Collision.PLAYER_BLOCKERS, feet, 1.0, 6, 0.75);
+		x += result.x;
+		y += result.y;
+		return !result.blocked;
 	}
 
 	/** Walking into a block pushes it, walking into a locked door tries to unlock it **/
@@ -148,7 +135,7 @@ class Player {
 		var px = dx > 0 ? 1.0 : (dx < 0 ? -1.0 : 0.0);
 		var py = dy > 0 ? 1.0 : (dy < 0 ? -1.0 : 0.0);
 		var probe = new Box(x - HALF_WIDTH + px * 2.0, y - HEIGHT + py * 2.0, x + HALF_WIDTH + px * 2.0, y + py * 2.0);
-		var e = world.blockingEntity(probe, true);
+		var e = world.query(probe, Collision.SOLID | Collision.SOLID_NPC)[0];
 		if (e == null) {
 			pushT = 0.0;
 			return;
@@ -190,16 +177,8 @@ class Player {
 
 	/** Sword boxes hit everything in reach once per swing **/
 	function swordHits(world:World, area:Box, damage:Int, stamp:Int):Void {
-		var count = world.entities.length;
-		for (i in 0...count) {
-			var e = world.entities[i];
-			if (!e.alive || e.hidden || e.hitStamp == stamp) {
-				continue;
-			}
-			var target = e.box();
-			target.y0 -= e.z;
-			target.y1 -= e.z;
-			if (area.overlaps(target)) {
+		for (e in world.query(area, Collision.ANY_ENTITY)) {
+			if (e.alive && e.hitStamp != stamp) {
 				e.onSwordHit(world, damage, stamp);
 			}
 		}
@@ -342,7 +321,7 @@ class Player {
 				var bonk = (!okX && rollX != 0.0 && rollY == 0.0) || (!okY && rollY != 0.0 && rollX == 0.0);
 				if (bonk) {
 					Sfx.play("thud", 0.7);
-					world.shake = 0.15;
+					world.shake(0.15);
 					state = Hurt;
 					t = 0.1;
 					knockX = -rollX * 0.6;
@@ -378,7 +357,7 @@ class Player {
 	}
 
 	public function hurt(world:World, damage:Int, fromX:Float, fromY:Float):Void {
-		if (iframes > 0.0 || state == Dead || state == Hold || state == Shrink || state == Grow || world.scroll.active) {
+		if (iframes > 0.0 || state == Dead || state == Hold || state == Shrink || state == Grow || NativeCamera.isScrolling()) {
 			return;
 		}
 		hp -= damage;

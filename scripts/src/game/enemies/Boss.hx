@@ -55,7 +55,7 @@ class Boss extends Enemy {
 
 	override function onDamaged(world:World):Void {
 		Sfx.play("boss_hit");
-		world.shake = 0.15;
+		world.shake(0.15);
 		// Hits while stunned, three flip it back over
 		value++;
 		if (hp <= 0) {
@@ -100,7 +100,7 @@ class Boss extends Enemy {
 					state = STUNNED;
 					timer = enraged ? 2.2 : 2.8;
 					value = 0;
-					world.shake = 0.35;
+					world.shake(0.35);
 					Sfx.play("thud");
 					for (i in 0...4) {
 						var dust = world.spawnEffect("dust", x + world.rng.nextRange(-12.0, 12.0), y - world.rng.nextRange(0.0, 10.0), 0.3);

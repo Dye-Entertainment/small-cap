@@ -60,14 +60,10 @@ class Door extends Entity {
 			closed = !world.checkCondition(openIf);
 		} else {
 			var p = world.player;
-			var playerRoom = world.rooms ? world.roomIndexAt(p.x, p.y - 4.0) : -1;
-			var door = box();
-			var touches = false;
-			if (playerRoom >= 0) {
-				var room = world.roomBounds(playerRoom);
-				touches = door.overlaps(room);
-			}
-			closed = touches && world.roomHasEnemies(playerRoom) && !p.box().overlaps(door);
+			var playerRoom = world.rooms ? world.roomAt(p.x, p.y - 4.0) : -1;
+			var touches = playerRoom >= 0 && world.touches(world.roomBounds(playerRoom), this);
+			// Never shuts on the player
+			closed = touches && world.roomHasEnemies(playerRoom) && !world.touchesPlayer(box());
 		}
 		var newState = closed ? 0 : 1;
 		if (newState != state && timer > 0.0) {

@@ -48,18 +48,27 @@ scripts.
 ### Scripts
 
 The gameplay is written in Haxe under `scripts/` and compiled to `resources/scripts/game.js`, which
-the engine runs on QuickJS (see `evogine/docs/scripting.md`). The C++ side keeps the renderer,
-audio, input, the RmlUi screens, map loading and the fixed 60 Hz tick:
+the engine runs on QuickJS (see `evogine/docs/scripting.md`). The scripts decide what happens; the
+algorithms are C++ that they call through bindings:
+
+- The engine: collisions, overlap queries and movement with corner sliding
+  (`physics2d::CollisionWorld` on Box2D, `evogine.Physics2D`), random numbers (`math::Random`,
+  `evogine.Random`) and word wrapping (`evogine.Text`).
+- The game (`src/script/game_bindings.cpp`): loading areas, dungeon rooms (`smallcap.map`), the
+  story flags and their conditions (`smallcap.flags`, `src/game/story_flags.h`), the camera with
+  its room scrolling and shake (`smallcap.camera`, `src/game/camera.h`), drawing with depth
+  sorting (`smallcap.render`), sound (`smallcap.audio`) and the RmlUi screens (`smallcap.ui`).
+
+The C++ also keeps input and the fixed 60 Hz tick. On the Haxe side:
 
 - `scripts/src/Main.hx`: the entry point; it exports `smallcap.game.tick` and `render`.
 - `scripts/src/game/Game.hx`: title, dialog, items, warps, music, the ending and the UI state.
-- `scripts/src/game/World.hx`: the area, collision, rooms, the camera and drawing order.
+- `scripts/src/game/World.hx`: the area's entities, each with a collider in the collision world
+  (categories in `Collision.hx`).
 - `scripts/src/game/Player.hx`, `objects/`, `enemies/`: one class per kind of object, which
   `Spawner.hx` picks by the scene object's type. Each class overrides `Entity`'s `setup`,
   `update`, `draw`, `interact` and `onSwordHit`, like a Unity behaviour.
-- `scripts/src/native/`: the externs for the C++ bindings, which are in
-  `src/script/game_bindings.cpp` (`smallcap.map`, `smallcap.render`, `smallcap.audio`,
-  `smallcap.ui`).
+- `scripts/src/native/`: the externs for the game's bindings.
 
 `make linux` recompiles the scripts. While the native game runs, `cd scripts && haxe build.hxml`
 reloads them in place and keeps the game's state; set `SMALLCAP_NO_HOT_RELOAD=1` to turn that

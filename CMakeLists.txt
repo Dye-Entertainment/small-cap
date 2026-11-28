@@ -37,6 +37,10 @@ set(UI_BACKEND rmlui CACHE STRING "Set backend" FORCE)
 # Gameplay is written in Haxe (scripts/) and runs on QuickJS.
 set(SCRIPT_ENABLED ON CACHE BOOL "Enable feature" FORCE)
 set(SCRIPT_BACKEND quickjs CACHE STRING "Set backend" FORCE)
+set(HAXE_EXTENSION_ENABLED ON CACHE BOOL "Enable feature" FORCE)
+# Collisions: physics2d's CollisionWorld on Box2D
+set(PHYSICS2D_ENABLED ON CACHE BOOL "Enable feature" FORCE)
+set(PHYSICS2D_BACKEND box2d CACHE STRING "Set backend" FORCE)
 
 add_subdirectory(evogine/src engine_build)
 

@@ -31,9 +31,8 @@ class Npc extends Entity {
 	}
 
 	override function interactPrompt(world:World, probe:Box):Null<String> {
-		var target = box();
-		target.y0 -= 6.0;
-		return probe.overlaps(target) ? "Talk" : null;
+		// Villagers can be talked to from a little further below
+		return world.touches(new Box(probe.x0, probe.y0, probe.x1, probe.y1 + 6.0), this) ? "Talk" : null;
 	}
 
 	override function interact(world:World):Void {
@@ -75,7 +74,7 @@ class Npc extends Entity {
 			var nx = x + dir.dx() * 0.6;
 			var ny = y + dir.dy() * 0.6;
 			var dest = new Box(nx - hw, ny - hh * 2.0, nx + hw, ny);
-			if (!world.boxHitsTiles(dest.x0, dest.y0, dest.x1, dest.y1) && !dest.overlaps(world.player.box())) {
+			if (!world.overlaps(dest, Collision.TILES) && !world.touchesPlayer(dest)) {
 				x = nx;
 				y = ny;
 			} else {

@@ -1,5 +1,6 @@
 #include "script/game_script.h"
 
+#include "script/physics2d_bindings.h"
 #include "utils/logger.h"
 
 #include "compiled/warning_off.h"
@@ -26,6 +27,7 @@ Bool GameScript::Initialize(Renderer2D *renderer, GameUi *ui)
         return false;
     }
     RegisterGameBindings(runtime, bindings);
+    script::RegisterPhysics2DBindings(runtime, bindings.collision);
     runtime.SetHotReload(std::getenv("SMALLCAP_NO_HOT_RELOAD") == nullptr);
     runtime.OnBeforeReload([this] {
         tick = {};

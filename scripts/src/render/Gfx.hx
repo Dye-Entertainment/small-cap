@@ -11,10 +11,6 @@ class Gfx {
 		NativeRender.beginFrame(brightness);
 	}
 
-	public static function setCamera(x:Float, y:Float):Void {
-		NativeRender.setCamera(x, y);
-	}
-
 	public static function drawTileLayer(frame:Int):Void {
 		NativeRender.drawTileLayer(frame);
 	}
@@ -47,6 +43,19 @@ class Gfx {
 
 	public static inline function animationDuration(animation:String):Float {
 		return NativeRender.animationDuration(animation);
+	}
+
+	/** Sprites drawn until endSorted are drawn by their sort key (y of the feet), smallest first **/
+	public static inline function beginSorted():Void {
+		NativeRender.beginSorted();
+	}
+
+	public static inline function sortKey(key:Float):Void {
+		NativeRender.sortKey(key);
+	}
+
+	public static inline function endSorted():Void {
+		NativeRender.endSorted();
 	}
 
 	public static function fillRect(x:Float, y:Float, w:Float, h:Float, r:Float, g:Float, b:Float, a:Float, screen = true):Void {

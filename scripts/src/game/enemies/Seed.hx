@@ -20,15 +20,14 @@ class Seed extends Entity {
 		x += vx;
 		y += vy;
 		life -= World.TICK;
-		if (life <= 0.0 || world.boxHitsTiles(x - 2.0, y - 4.0, x + 2.0, y)) {
+		if (life <= 0.0 || world.overlaps(new Box(x - 2.0, y - 4.0, x + 2.0, y), Collision.TILES)) {
 			alive = false;
 			world.spawnEffect("dust", x, y - 2.0, 0.2);
 			return;
 		}
-		var p = world.player;
-		if (Math.abs(x - p.x) < 7.0 && y - 3.0 < p.y && y + 3.0 > p.y - 13.0) {
+		if (world.hitsPlayer(new Box(x - 2.0, y - 3.0, x + 2.0, y + 3.0))) {
 			alive = false;
-			p.hurt(world, 1, x - vx * 4.0, y - vy * 4.0);
+			world.player.hurt(world, 1, x - vx * 4.0, y - vy * 4.0);
 		}
 	}
 

@@ -35,7 +35,7 @@ class Effect extends Entity {
 
 	/** 0 when it starts, 1 when it ends **/
 	function progress():Float {
-		return World.clamp(1.0 - Math.max(0.0, life) / Math.max(0.001, timer), 0.0, 0.999);
+		return Math.min(1.0 - Math.max(0.0, life) / Math.max(0.001, timer), 0.999);
 	}
 
 	override function draw(world:World):Void {

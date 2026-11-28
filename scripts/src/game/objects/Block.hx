@@ -16,15 +16,10 @@ class Block extends Entity {
 		var tx = x + px * World.TILE;
 		var ty = y + py * World.TILE;
 		var dest = new Box(tx - 7.5, ty - 15.5, tx + 7.5, ty - 0.5);
-		if (world.boxHitsTiles(dest.x0, dest.y0, dest.x1, dest.y1)) {
+		if (world.overlaps(dest, Collision.PLAYER_BLOCKERS, this)) {
 			return;
 		}
-		for (other in world.entities) {
-			if (other != this && world.blocks(other) && dest.overlaps(other.box())) {
-				return;
-			}
-		}
-		if (world.rooms && world.roomIndexAt(tx, ty - 8.0) != room) {
+		if (world.rooms && world.roomAt(tx, ty - 8.0) != room) {
 			return;
 		}
 		state = 1;

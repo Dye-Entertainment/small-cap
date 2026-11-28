@@ -20,7 +20,7 @@ class Sign extends Entity {
 	}
 
 	override function interactPrompt(world:World, probe:Box):Null<String> {
-		return probe.overlaps(box()) ? "Read" : null;
+		return world.touches(probe, this) ? "Read" : null;
 	}
 
 	override function interact(world:World):Void {

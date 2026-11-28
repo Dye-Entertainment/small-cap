@@ -104,15 +104,9 @@ class Enemy extends Entity {
 	}
 
 	function touchDamage(world:World, damage:Int):Void {
-		var p = world.player;
-		var ex0 = x - hw + 1.0;
-		var ex1 = x + hw - 1.0;
-		var ey0 = y - hh * 2.0 - z + 1.0;
-		var ey1 = y - z;
-		if (ex0 < p.x + 5.0 && ex1 > p.x - 5.0 && ey0 < p.y && ey1 > p.y - 13.0) {
-			if (kind == Bat || z < 6.0) {
-				p.hurt(world, damage, x, y - hh);
-			}
+		// A pixel inside its box, where it is in the air
+		if (world.hitsPlayer(new Box(x - hw + 1.0, y - hh * 2.0 - z + 1.0, x + hw - 1.0, y - z)) && (kind == Bat || z < 6.0)) {
+			world.player.hurt(world, damage, x, y - hh);
 		}
 	}
 }

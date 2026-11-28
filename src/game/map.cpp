@@ -4,6 +4,7 @@
 #include "utils/logger.h"
 
 #include "compiled/warning_off.h"
+#include <algorithm>
 #include <cmath>
 #include <nlohmann/json.hpp>
 #include <utility>
@@ -336,31 +337,26 @@ Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer
     return true;
 }
 
-Bool IsSolidTile(const Map &map, const Int32 tx, const Int32 ty)
+namespace
 {
-    if (tx < 0 || ty < 0 || tx >= map.width || ty >= map.height)
-    {
-        return true;
-    }
-    return map.solid[static_cast<size_t>(ty * map.width + tx)] != 0;
+Int32 RoomColumns(const Map &map)
+{
+    return std::max(1, map.width / 15);
+}
+} // namespace
+
+Int32 RoomAt(const Map &map, const Float x, const Float y)
+{
+    const auto column = static_cast<Int32>(std::floor(x / SCREEN_W));
+    const auto row = static_cast<Int32>(std::floor(y / SCREEN_H));
+    return row * RoomColumns(map) + column;
 }
 
-Bool BoxHitsTiles(const Map &map, const Float x0, const Float y0, const Float x1, const Float y1)
+primitive::AxisAlignedRectangle RoomBounds(const Map &map, const Int32 room)
 {
-    const auto tx0 = static_cast<Int32>(std::floor(x0 / TILE));
-    const auto ty0 = static_cast<Int32>(std::floor(y0 / TILE));
-    const auto tx1 = static_cast<Int32>(std::floor((x1 - 0.001f) / TILE));
-    const auto ty1 = static_cast<Int32>(std::floor((y1 - 0.001f) / TILE));
-    for (Int32 ty = ty0; ty <= ty1; ++ty)
-    {
-        for (Int32 tx = tx0; tx <= tx1; ++tx)
-        {
-            if (IsSolidTile(map, tx, ty))
-            {
-                return true;
-            }
-        }
-    }
-    return false;
+    const Int32 columns = RoomColumns(map);
+    const Float x = static_cast<Float>(room % columns) * SCREEN_W;
+    const Float y = static_cast<Float>(room / columns) * SCREEN_H;
+    return {{x, y}, {x + SCREEN_W, y + SCREEN_H}};
 }
 } // namespace smallcap

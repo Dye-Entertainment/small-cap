@@ -19,14 +19,21 @@ typedef MapData = {
 	/** In tiles **/
 	var width:Int;
 	var height:Int;
-	/** One entry per tile, 1 where it blocks movement **/
-	var solid:Array<Int>;
 	var objects:Array<MapObjectData>;
 }
 
-/** Loads an area: its editor scene (game://scenes/<name>.scene.json) and Tiled map. **/
+/** Areas: their editor scene (game://scenes/<name>.scene.json) and Tiled map (src/game/map.h). **/
 @:native("smallcap.map")
 extern class NativeMap {
-	/** Null when the scene or map is missing. The loaded map becomes the one the renderer draws. **/
+	/**
+		Null when the scene or map is missing. The loaded map becomes the one the renderer draws,
+		and the collision world starts over with its solid tiles (Collision.TILES).
+	**/
 	static function load(name:String):Null<MapData>;
+
+	/** The dungeon room at a point, rooms numbered row by row **/
+	static function roomAt(x:Float, y:Float):Int;
+
+	/** [x0, y0, x1, y1] of a room in pixels **/
+	static function roomBounds(room:Int):Array<Float>;
 }

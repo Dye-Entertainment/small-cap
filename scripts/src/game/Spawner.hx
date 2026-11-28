@@ -65,7 +65,7 @@ class Spawner {
 		if (showIf != "" && !world.checkCondition(showIf)) {
 			e.hidden = true;
 		}
-		e.room = world.rooms ? world.roomIndexAt(e.x, e.y - 4.0) : -1;
+		e.room = world.rooms ? world.roomAt(e.x, e.y - 4.0) : -1;
 		return e;
 	}
 }

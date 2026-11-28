@@ -14,7 +14,7 @@ class Trigger extends Entity {
 	}
 
 	override function update(world:World):Void {
-		if (world.request.type == RequestType.None && world.player.box().overlaps(box()) && world.checkCondition(prop("requires"))) {
+		if (world.request.type == RequestType.None && world.touchesPlayer(box()) && world.checkCondition(prop("requires"))) {
 			alive = false;
 			world.setFlag(flag);
 			world.request.type = RequestType.Dialog;

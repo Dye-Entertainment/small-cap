@@ -85,6 +85,13 @@ class Renderer2D final
     void Draw(SpriteId id, Float x, Float y, const DrawOptions &options = {});
     void Draw(std::string_view name, Float x, Float y, const DrawOptions &options = {});
 
+    // Depth sorting: sprites drawn between BeginSorted and EndSorted are held back, then drawn by
+    // their sort key, smallest first (things further down the screen in front). Sprites with the
+    // same key keep the order they were drawn in. SetSortKey applies to the sprites after it.
+    void BeginSorted();
+    void SetSortKey(Float key);
+    void EndSorted();
+
     // Atlas animations (textures/sprites.json): the frame shown time_seconds into the animation,
     // with its loop setting; NO_SPRITE for an unknown animation.
     SpriteId AnimationFrame(std::string_view animation, Float time_seconds) const;
@@ -104,6 +111,16 @@ class Renderer2D final
     void FillRect(Float x, Float y, Float w, Float h, const Color &color, Bool screen = true);
 
   private:
+    struct HeldSprite
+    {
+        Float key = 0.0f;
+        SpriteId id = NO_SPRITE;
+        Float x = 0.0f;
+        Float y = 0.0f;
+        DrawOptions options;
+    };
+
+    void Submit(SpriteId id, Float x, Float y, const DrawOptions &options);
     resource::Material *GetMaterial(Bool tiles, const Color &tint, Float flash);
     const resource::SpriteAnimation *FindAnimation(std::string_view animation) const;
 
@@ -123,5 +140,8 @@ class Renderer2D final
     Float cameraX = 0.0f;
     Float cameraY = 0.0f;
     Float brightness = 1.0f;
+    Bool sorting = false;
+    Float sortKey = 0.0f;
+    std::vector<HeldSprite> held;
 };
 } // namespace smallcap

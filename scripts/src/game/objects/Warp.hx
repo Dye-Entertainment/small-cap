@@ -10,7 +10,7 @@ class Warp extends Entity {
 
 	override function update(world:World):Void {
 		var p = world.player;
-		if (world.request.type == RequestType.None && p.box().overlaps(box()) && p.state != Dead) {
+		if (world.request.type == RequestType.None && world.touchesPlayer(box()) && p.state != Dead) {
 			world.request.type = RequestType.Warp;
 			world.request.map = prop("map");
 			world.request.spawn = prop("spawn");

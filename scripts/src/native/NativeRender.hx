@@ -1,6 +1,6 @@
 package native;
 
-/** Small Cap's 2D renderer (src/script/script_api.cpp). Use render.Gfx instead. **/
+/** Small Cap's 2D renderer (src/render/renderer2d.h). Use render.Gfx instead. **/
 @:native("smallcap.render")
 extern class NativeRender {
 	static function beginFrame(brightness:Float):Void;
@@ -14,5 +14,12 @@ extern class NativeRender {
 	static function animationFrame(animation:String, time:Float):Int;
 	static function animationDuration(animation:String):Float;
 	static function findSprite(name:String):Int;
+	/**
+		Sprites drawn between beginSorted and endSorted are drawn by their sort key, smallest
+		first; equal keys keep their order. sortKey sets the key of the sprites after it.
+	**/
+	static function beginSorted():Void;
+	static function sortKey(key:Float):Void;
+	static function endSorted():Void;
 	static function fillRect(x:Float, y:Float, w:Float, h:Float, r:Float, g:Float, b:Float, a:Float, screen:Bool):Void;
 }

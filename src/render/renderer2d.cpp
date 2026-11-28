@@ -207,6 +207,41 @@ void Renderer2D::Draw(const SpriteId id, const Float x, const Float y, const Dra
     {
         return;
     }
+    if (sorting)
+    {
+        held.push_back({sortKey, id, x, y, options});
+        return;
+    }
+    Submit(id, x, y, options);
+}
+
+void Renderer2D::BeginSorted()
+{
+    sorting = true;
+    sortKey = 0.0f;
+    held.clear();
+}
+
+void Renderer2D::SetSortKey(const Float key)
+{
+    sortKey = key;
+}
+
+void Renderer2D::EndSorted()
+{
+    sorting = false;
+    std::stable_sort(held.begin(), held.end(), [](const HeldSprite &a, const HeldSprite &b) {
+        return a.key < b.key;
+    });
+    for (const HeldSprite &sprite : held)
+    {
+        Submit(sprite.id, sprite.x, sprite.y, sprite.options);
+    }
+    held.clear();
+}
+
+void Renderer2D::Submit(const SpriteId id, const Float x, const Float y, const DrawOptions &options)
+{
     const Sprite &sprite = sprites[static_cast<size_t>(id)];
     const Float s = options.scale;
     const Float ox = options.screen ? 0.0f : cameraX;

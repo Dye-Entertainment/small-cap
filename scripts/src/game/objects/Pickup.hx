@@ -49,7 +49,7 @@ class Pickup extends Entity {
 			}
 		}
 		var p = world.player;
-		if (z < 6.0 && p.box().overlaps(box()) && p.state != Dead && world.request.type == RequestType.None) {
+		if (z < 6.0 && world.touchesPlayer(box()) && p.state != Dead && world.request.type == RequestType.None) {
 			if (StringTools.startsWith(variant, "gem")) {
 				world.gems = Std.int(Math.min(999, world.gems + value));
 				Sfx.play("gem", 0.8);

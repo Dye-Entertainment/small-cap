@@ -2,6 +2,8 @@ package game;
 
 import evogine.Engine;
 import game.Request.RequestType;
+import native.NativeCamera;
+import native.NativeFlags;
 import native.NativeUi;
 import render.DrawOptions;
 import render.Gfx;
@@ -65,22 +67,22 @@ class Game {
 	var warpSpawn = "";
 	var currentItem = "";
 
-	public function new() {
+	/** At the title screen; `autostart` lets the test hooks skip it (SMALLCAP_AUTOSTART, SMALLCAP_MAP) **/
+	public function new(autostart:Bool) {
 		world.enterMap("village", "start");
 		Sfx.music("title");
-		if (Engine.getEnv("SMALLCAP_AUTOSTART") != null || Engine.getEnv("SMALLCAP_MAP") != null) {
+		if (autostart && (Engine.getEnv("SMALLCAP_AUTOSTART") != null || Engine.getEnv("SMALLCAP_MAP") != null)) {
 			newGame();
 		}
 	}
 
 	function newGame():Void {
-		world.flags.clear();
+		NativeFlags.clear();
 		world.gems = 0;
 		world.keys = 0;
 		world.bigKey = false;
 		world.hasSword = false;
 		world.player = new Player();
-		world.forgetMap();
 		playTime = 0.0;
 		pendingItem = "";
 		pendingShrink = false;
@@ -112,9 +114,7 @@ class Game {
 			var parts = pos.split(",");
 			world.player.x = Std.parseFloat(parts[0]) * World.TILE;
 			world.player.y = Std.parseFloat(parts[1]) * World.TILE;
-			world.roomX = Math.floor(world.player.x / World.SCREEN_W);
-			world.roomY = Math.floor((world.player.y - 4.0) / World.SCREEN_H);
-			world.updateCamera();
+			world.enterRoomAtPlayer();
 		}
 		updateMusic();
 		setPhase(FadeIn);
@@ -137,7 +137,7 @@ class Game {
 	function updateMusic():Void {
 		var desired = world.map != null ? world.map.music : "none";
 		if (world.rooms) {
-			var room = world.roomIndexAt(world.player.x, world.player.y - 4.0);
+			var room = world.roomAt(world.player.x, world.player.y - 4.0);
 			for (e in world.entities) {
 				if (e.kind == Boss && e.room == room) {
 					desired = e.state == game.enemies.Boss.DYING ? "none" : "boss";
@@ -153,7 +153,7 @@ class Game {
 	function openDialog(sourcePages:Array<String>):Void {
 		pages = [];
 		for (text in sourcePages) {
-			var lines = Text.wrap(text, LINE_CHARS);
+			var lines = evogine.Text.wrap(text, LINE_CHARS);
 			var i = 0;
 			while (i < lines.length) {
 				pages.push(lines.slice(i, i + PAGE_LINES).join("\n"));
@@ -278,8 +278,7 @@ class Game {
 				world.tickCount++;
 				// Slow pan across the village behind the title
 				var pan = Math.sin(phaseTime * 0.12) * 0.5 + 0.5;
-				world.cameraX = pan * Math.max(0.0, world.pixelWidth - World.SCREEN_W);
-				world.cameraY = 96.0;
+				NativeCamera.set(pan * NativeCamera.maxX(), 96.0);
 				brightness = Math.min(1.0, phaseTime * 2.0);
 				if (phaseTime > 0.5 && anyPressed(controls)) {
 					Sfx.play("menu");
@@ -368,7 +367,6 @@ class Game {
 					p.hp = Std.int(Math.min(p.maxHp, 6));
 					p.iframes = 0.0;
 					p.state = Normal;
-					world.forgetMap();
 					warpMap = world.spawnMap;
 					warpSpawn = world.spawnName;
 					world.enterMap(warpMap, warpSpawn);
@@ -386,8 +384,7 @@ class Game {
 				world.tickCount++;
 				if (phaseTime > 8.0 && anyPressed(controls)) {
 					setPhase(Title);
-					world.flags.clear();
-					world.forgetMap();
+					NativeFlags.clear();
 					world.enterMap("village", "start");
 					Sfx.music("title");
 				}
@@ -420,7 +417,7 @@ class Game {
 	}
 
 	static function clock(seconds:Int):String {
-		return Std.int(seconds / 60) + ":" + Text.pad(seconds % 60, 2);
+		return Std.int(seconds / 60) + ":" + StringTools.lpad(Std.string(seconds % 60), "0", 2);
 	}
 
 	/** What the UI document shows (UiState in src/ui/game_ui.h) **/
@@ -437,7 +434,7 @@ class Game {
 			blink: Std.int(phaseTime * 2.0) % 2 == 0,
 			bob: Math.round(Math.sin(phaseTime * 2.0) * 2.0),
 			hearts: hearts,
-			gems: Text.pad(world.gems, 3),
+			gems: StringTools.lpad(Std.string(world.gems), "0", 3),
 			dungeon: world.rooms,
 			keys: world.keys,
 			bigKey: world.bigKey,
@@ -459,7 +456,7 @@ class Game {
 
 		// Dialog: typed out letter by letter; a leading "Name:" is the speaker, in gold
 		if (phase == Dialog) {
-			state.dialogTop = world.player.y - world.cameraY > 100.0;
+			state.dialogTop = world.player.y - NativeCamera.y() > 100.0;
 			var text = pages[page];
 			var shown = Std.int(Math.min(Std.int(typed), text.length));
 			var visible = text.substr(0, shown);
@@ -489,13 +486,13 @@ class Game {
 		return state;
 	}
 
-	// Hot reload: the story so far and where Pip stands survive a script change
+	// Hot reload: where Pip stands survives a script change. The story flags live in C++ and stay
+	// as they are.
 
 	public function save():Dynamic {
 		var p = world.player;
 		return {
 			playing: phase != Title && phase != Ending,
-			flags: [for (flag in world.flags.keys()) flag],
 			gems: world.gems,
 			keys: world.keys,
 			bigKey: world.bigKey,
@@ -508,6 +505,7 @@ class Game {
 			y: p.y,
 			dir: (p.dir : Int),
 			playTime: playTime,
+			random: world.rng.state,
 		};
 	}
 
@@ -515,15 +513,12 @@ class Game {
 		if (state == null || state.playing != true) {
 			return;
 		}
-		for (flag in (state.flags : Array<String>)) {
-			world.setFlag(flag);
-		}
 		world.gems = state.gems;
 		world.keys = state.keys;
 		world.bigKey = state.bigKey;
 		world.hasSword = state.hasSword;
+		world.rng.state = state.random;
 		playTime = state.playTime;
-		world.forgetMap();
 		world.enterMap(state.map, state.spawn);
 		var p = world.player;
 		p.hp = state.hp;
@@ -531,11 +526,7 @@ class Game {
 		p.x = state.x;
 		p.y = state.y;
 		p.dir = state.dir;
-		if (world.rooms) {
-			world.roomX = Math.floor(p.x / World.SCREEN_W);
-			world.roomY = Math.floor((p.y - 4.0) / World.SCREEN_H);
-		}
-		world.updateCamera();
+		world.enterRoomAtPlayer();
 		updateMusic();
 		setPhase(Play);
 	}

@@ -33,12 +33,6 @@ script::Value MapToScript(const script::Runtime &runtime, const Map &loaded)
     result.Set("rooms", runtime.Boolean(loaded.rooms));
     result.Set("width", runtime.Number(loaded.width));
     result.Set("height", runtime.Number(loaded.height));
-    script::Value solid = runtime.NewArray();
-    for (size_t i = 0; i < loaded.solid.size(); ++i)
-    {
-        solid.Set(static_cast<UInt32>(i), runtime.Number(loaded.solid[i]));
-    }
-    result.Set("solid", solid);
     script::Value objects = runtime.NewArray();
     for (size_t i = 0; i < loaded.objects.size(); ++i)
     {
@@ -141,22 +135,105 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
         {
             return runtime.Null();
         }
+        // A fresh collision world with the solid tiles; the scripts add the objects
+        bindings.collision.Clear();
+        bindings.collision.AddTileGrid(
+            bindings.map.solid.data(), bindings.map.width, bindings.map.height,
+            static_cast<Float>(TILE), TILE_CATEGORY, true
+        );
+        bindings.camera.SetBounds(bindings.map.PixelWidth(), bindings.map.PixelHeight());
         return MapToScript(runtime, bindings.map);
     });
+    runtime.Register("smallcap.map.roomAt", [&runtime, &bindings](const Arguments &arguments) {
+        return runtime.Number(RoomAt(bindings.map, arguments.GetFloat(0), arguments.GetFloat(1)));
+    });
+    runtime.Register("smallcap.map.roomBounds", [&runtime, &bindings](const Arguments &arguments) {
+        const primitive::AxisAlignedRectangle bounds = RoomBounds(bindings.map, arguments.GetInt(0));
+        Value result = runtime.NewArray();
+        result.Set(0U, runtime.Number(bounds.min.x));
+        result.Set(1U, runtime.Number(bounds.min.y));
+        result.Set(2U, runtime.Number(bounds.max.x));
+        result.Set(3U, runtime.Number(bounds.max.y));
+        return result;
+    });
 
-    runtime.Register("smallcap.render.beginFrame", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.flags.set", [&bindings](const Arguments &arguments) {
+        bindings.flags.Set(arguments.GetString(0));
+        return Value();
+    });
+    runtime.Register("smallcap.flags.has", [&runtime, &bindings](const Arguments &arguments) {
+        return runtime.Boolean(bindings.flags.Has(arguments.GetString(0)));
+    });
+    runtime.Register("smallcap.flags.check", [&runtime, &bindings](const Arguments &arguments) {
+        return runtime.Boolean(bindings.flags.Check(arguments.GetString(0)));
+    });
+    runtime.Register("smallcap.flags.clear", [&bindings](const Arguments &) {
+        bindings.flags.Clear();
+        return Value();
+    });
+
+    runtime.Register("smallcap.camera.set", [&bindings](const Arguments &arguments) {
+        bindings.camera.Set(arguments.GetFloat(0), arguments.GetFloat(1));
+        return Value();
+    });
+    runtime.Register("smallcap.camera.follow", [&bindings](const Arguments &arguments) {
+        bindings.camera.Follow(arguments.GetFloat(0), arguments.GetFloat(1));
+        return Value();
+    });
+    runtime.Register("smallcap.camera.scrollTo", [&bindings](const Arguments &arguments) {
+        bindings.camera.ScrollTo(arguments.GetFloat(0), arguments.GetFloat(1), arguments.GetFloat(2));
+        return Value();
+    });
+    runtime.Register("smallcap.camera.update", [&bindings](const Arguments &arguments) {
+        bindings.camera.Update(arguments.GetFloat(0));
+        return Value();
+    });
+    runtime.Register("smallcap.camera.isScrolling", [&runtime, &bindings](const Arguments &) {
+        return runtime.Boolean(bindings.camera.IsScrolling());
+    });
+    runtime.Register("smallcap.camera.shake", [&bindings](const Arguments &arguments) {
+        bindings.camera.Shake(arguments.GetFloat(0));
+        return Value();
+    });
+    runtime.Register("smallcap.camera.x", [&runtime, &bindings](const Arguments &) {
+        return runtime.Number(bindings.camera.X());
+    });
+    runtime.Register("smallcap.camera.y", [&runtime, &bindings](const Arguments &) {
+        return runtime.Number(bindings.camera.Y());
+    });
+    runtime.Register("smallcap.camera.maxX", [&runtime, &bindings](const Arguments &) {
+        return runtime.Number(bindings.camera.MaxX());
+    });
+    runtime.Register("smallcap.camera.apply", [&bindings](const Arguments &arguments) {
+        bindings.camera.Apply(*bindings.renderer, static_cast<UInt32>(arguments.GetNumber(0)));
+        return Value();
+    });
+
+    runtime.Register("smallcap.render.beginFrame", [&bindings](const Arguments &arguments) {
         bindings.renderer->BeginFrame(arguments.GetFloat(0, 1.0f));
         return Value();
     });
-    runtime.Register("smallcap.render.setCamera", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.render.beginSorted", [&bindings](const Arguments &) {
+        bindings.renderer->BeginSorted();
+        return Value();
+    });
+    runtime.Register("smallcap.render.sortKey", [&bindings](const Arguments &arguments) {
+        bindings.renderer->SetSortKey(arguments.GetFloat(0));
+        return Value();
+    });
+    runtime.Register("smallcap.render.endSorted", [&bindings](const Arguments &) {
+        bindings.renderer->EndSorted();
+        return Value();
+    });
+    runtime.Register("smallcap.render.setCamera", [&bindings](const Arguments &arguments) {
         bindings.renderer->SetCamera(arguments.GetFloat(0), arguments.GetFloat(1));
         return Value();
     });
-    runtime.Register("smallcap.render.drawTileLayer", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.render.drawTileLayer", [&bindings](const Arguments &arguments) {
         bindings.renderer->DrawTileLayer(bindings.map.layer, arguments.GetInt(0));
         return Value();
     });
-    runtime.Register("smallcap.render.draw", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.render.draw", [&bindings](const Arguments &arguments) {
         const DrawOptions options = ReadOptions(arguments, 3);
         const Float x = arguments.GetFloat(1);
         const Float y = arguments.GetFloat(2);
@@ -174,7 +251,7 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
         }
         return Value();
     });
-    runtime.Register("smallcap.render.drawAnimation", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.render.drawAnimation", [&bindings](const Arguments &arguments) {
         bindings.renderer->DrawAnimation(arguments.GetString(0), arguments.GetFloat(1), arguments.GetFloat(2),
                                 arguments.GetFloat(3), ReadOptions(arguments, 4));
         return Value();
@@ -188,7 +265,7 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
     runtime.Register("smallcap.render.findSprite", [&runtime, &bindings](const Arguments &arguments) {
         return runtime.Number(bindings.renderer->Find(arguments.GetString(0)));
     });
-    runtime.Register("smallcap.render.fillRect", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.render.fillRect", [&bindings](const Arguments &arguments) {
         bindings.renderer->FillRect(arguments.GetFloat(0), arguments.GetFloat(1), arguments.GetFloat(2), arguments.GetFloat(3),
                            {arguments.GetFloat(4, 1.0f), arguments.GetFloat(5, 1.0f), arguments.GetFloat(6, 1.0f),
                             arguments.GetFloat(7, 1.0f)},
@@ -205,7 +282,7 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
         return Value();
     });
 
-    runtime.Register("smallcap.ui.commit", [&runtime, &bindings](const Arguments &arguments) {
+    runtime.Register("smallcap.ui.commit", [&bindings](const Arguments &arguments) {
         CommitUi(bindings.ui, arguments[0]);
         return Value();
     });

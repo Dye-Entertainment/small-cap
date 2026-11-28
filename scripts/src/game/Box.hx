@@ -1,5 +1,6 @@
 package game;
 
+/** A rectangle in game pixels (y down): x0, y0 is the top-left corner. Overlaps are physics queries (World). **/
 class Box {
 	public var x0:Float;
 	public var y0:Float;
@@ -13,7 +14,7 @@ class Box {
 		this.y1 = y1;
 	}
 
-	public inline function overlaps(other:Box):Bool {
-		return x0 < other.x1 && x1 > other.x0 && y0 < other.y1 && y1 > other.y0;
+	public static inline function fromArray(values:Array<Float>):Box {
+		return new Box(values[0], values[1], values[2], values[3]);
 	}
 }

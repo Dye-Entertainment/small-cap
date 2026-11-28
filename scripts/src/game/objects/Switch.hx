@@ -14,8 +14,9 @@ class Switch extends Entity {
 
 	override function update(world:World):Void {
 		var pressed = false;
-		for (b in world.entities) {
-			if (b.alive && b.kind == Block && b.state == 0 && Math.abs(b.x - x) < 3.0 && Math.abs(b.y - y) < 3.0) {
+		// Blocks resting on it, within 3 pixels
+		for (b in world.query(new Box(x - 3.0, y - 3.0, x + 3.0, y + 3.0), Collision.SOLID)) {
+			if (b.kind == Block && b.state == 0 && Math.abs(b.x - x) < 3.0 && Math.abs(b.y - y) < 3.0) {
 				pressed = true;
 			}
 		}

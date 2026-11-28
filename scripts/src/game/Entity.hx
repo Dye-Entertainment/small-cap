@@ -41,6 +41,10 @@ class Entity {
 	/** Kind-specific variant: npc name, blob colour, door kind, item id, effect sprite **/
 	public var variant = "";
 	public var props:haxe.DynamicAccess<String>;
+	/** Spawn order in the area; the user data of its collider **/
+	public var serial = 0;
+	/** Its collider in the physics2d world (World.add creates it) **/
+	public var collider = 0;
 
 	public function new(kind:Kind) {
 		this.kind = kind;
@@ -52,6 +56,7 @@ class Entity {
 		return value == null ? "" : value;
 	}
 
+	/** Where it stands: [x - hw, x + hw] x [y - hh * 2, y] **/
 	public inline function box():Box {
 		return new Box(x - hw, y - hh * 2.0, x + hw, y);
 	}
@@ -107,11 +112,10 @@ class Entity {
 		return o;
 	}
 
-	/** The player stands inside this entity's box (warps, stumps, portals) **/
+	/** The middle of the player is inside this entity's collider (stumps, portals) **/
 	public function playerInside(world:World):Bool {
-		var b = box();
 		var p = world.player;
-		return p.x > b.x0 && p.x < b.x1 && p.y - 4.0 > b.y0 && p.y - 4.0 < b.y1;
+		return evogine.Physics2D.contains(collider, p.x, p.y - 4.0);
 	}
 
 	/** Ticks since the start, as animation time from the middle of the tick **/

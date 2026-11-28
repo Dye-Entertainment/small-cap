@@ -21,7 +21,7 @@ class Chest extends Entity {
 	}
 
 	override function interactPrompt(world:World, probe:Box):Null<String> {
-		return state == 0 && probe.overlaps(box()) && world.player.dir == Up ? "Open" : null;
+		return state == 0 && world.touches(probe, this) && world.player.dir == Up ? "Open" : null;
 	}
 
 	override function interact(world:World):Void {
