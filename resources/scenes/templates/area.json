@@ -1,0 +1,17 @@
+{
+   "name": "Area",
+   "properties": {
+      "halfExtents": {
+         "type": "FVec2",
+         "default": "8,8"
+      },
+      "center": {
+         "type": "FVec2",
+         "default": "0,8"
+      }
+   },
+   "includes": [
+      "platform/types.h",
+      "primitive/fvec2.h"
+   ]
+}

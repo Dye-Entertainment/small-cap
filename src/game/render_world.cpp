@@ -92,6 +92,13 @@ void DrawSword(Renderer2D &r, const Ori ori, const Float x, const Float y, const
     r.Draw(name, x, y, o);
 }
 
+// Time for tick-driven animations, taken from the middle of the tick so frame boundaries that
+// fall exactly on a tick are not lost to rounding
+Float TickTime(const Int32 tick)
+{
+    return (static_cast<Float>(tick) + 0.5f) * TICK;
+}
+
 Bool SwordBehind(const Ori ori)
 {
     return ori == Ori::U || ori == Ori::UL || ori == Ori::UR;
@@ -158,6 +165,7 @@ void DrawPlayer(const World &world, Renderer2D &r)
     if (!blink)
     {
         std::string name;
+        SpriteId sprite = NO_SPRITE;
         Float draw_x = p.x;
         Float draw_y = p.y;
         switch (p.state)
@@ -174,7 +182,7 @@ void DrawPlayer(const World &world, Renderer2D &r)
             }
             break;
         case PState::ROLL:
-            name = "hero_roll_" + std::to_string(static_cast<Int32>(p.t * 14.0f) % 4);
+            sprite = r.AnimationFrame("hero_roll", p.t);
             o.flipX = p.rollX < 0.0f;
             break;
         case PState::HOLD:
@@ -199,22 +207,24 @@ void DrawPlayer(const World &world, Renderer2D &r)
         }
         default:
         {
-            Int32 frame = 0;
+            name = std::string("hero_") + DirName(p.dir) + "_0";
             if (p.moving)
             {
-                frame = static_cast<Int32>(p.anim * (p.charging ? 5.0f : 8.0f)) % 4;
+                // Walking while charging the spin attack plays at 5/8 speed
+                sprite = r.AnimationFrame(std::string("hero_walk_") + DirName(p.dir),
+                                          p.anim * (p.charging ? 5.0f / 8.0f : 1.0f));
             }
-            name = std::string("hero_") + DirName(p.dir) + "_" + std::to_string(frame);
             break;
         }
         }
         if (p.state == PState::SHRINK || p.state == PState::GROW)
         {
             name = "hero_down_0";
+            sprite = NO_SPRITE;
             o.flipX = false;
             o.flash = (world.tickCount / 3) % 2 == 0 ? 0.6f : 0.0f;
         }
-        r.Draw(name, draw_x, draw_y, o);
+        r.Draw(sprite != NO_SPRITE ? sprite : r.Find(name), draw_x, draw_y, o);
     }
 
     if (has_sword && !SwordBehind(pose.ori) && !blink)
@@ -225,8 +235,8 @@ void DrawPlayer(const World &world, Renderer2D &r)
     {
         Float tx, ty;
         TipOffset(pose.ori, tx, ty);
-        r.Draw("sparkle_" + std::to_string((world.tickCount / 4) % 3), p.x + pose.ox + tx,
-               p.y + pose.oy + ty, {});
+        r.DrawAnimation("sparkle", TickTime(world.tickCount), p.x + pose.ox + tx,
+                        p.y + pose.oy + ty, {});
     }
     if (p.state == PState::HOLD && !p.holdItem.empty())
     {
@@ -234,26 +244,28 @@ void DrawPlayer(const World &world, Renderer2D &r)
     }
 }
 
-std::string PickupSprite(const Entity &e, const Int32 tick)
+SpriteId PickupSprite(const Renderer2D &r, const Entity &e, const Int32 tick)
 {
     const std::string &v = e.variant;
-    if (v.rfind("gem_", 0) == 0)
+    if (v.rfind("gem_", 0) == 0 || v == "sunstone")
     {
-        return v + "_" + std::to_string((tick / 10) % 2);
+        return r.AnimationFrame(v, TickTime(tick));
     }
     if (v == "heartc")
     {
-        return "heart_container";
-    }
-    if (v == "sunstone")
-    {
-        return "sunstone_" + std::to_string((tick / 12) % 2);
+        return r.Find("heart_container");
     }
     if (v == "key" || v == "bigkey" || v == "heart")
     {
-        return v;
+        return r.Find(v);
     }
-    return "gem_g_0";
+    return r.Find("gem_g_0");
+}
+
+// 0 when an effect starts, 1 when it ends
+Float EffectProgress(const Entity &e)
+{
+    return std::clamp(1.0f - std::max(0.0f, e.life) / std::max(0.001f, e.timer), 0.0f, 0.999f);
 }
 
 void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
@@ -281,24 +293,17 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
         r.Draw("block", e.x, e.y, o);
         break;
     case Kind::TORCH:
-        r.Draw("torch_" + std::to_string((tick / 8) % 2), e.x, e.y + 2.0f, o);
+        r.DrawAnimation("torch", TickTime(tick), e.x, e.y + 2.0f, o);
         break;
     case Kind::NPC:
     {
         const Bool dirs = e.variant == "tobi" || e.variant == "guard";
         const Dir d = dirs ? e.dir : Dir::DOWN;
-        Int32 frame = 0;
-        if (e.state == 1)
-        {
-            frame = static_cast<Int32>(e.anim * 8.0f) % 4;
-        }
-        else if (static_cast<Int32>(e.anim * 1.5f) % 4 == 3)
-        {
-            frame = 1;
-        }
+        // Walking, or standing and blinking now and then
+        const char *animation = e.state == 1 ? "_walk_" : "_idle_";
         o.flipX = d == Dir::LEFT;
         r.Draw("shadow", e.x, e.y, shadow);
-        r.Draw(e.variant + "_" + DirName(d) + "_" + std::to_string(frame), e.x, e.y, o);
+        r.DrawAnimation(e.variant + animation + DirName(d), e.anim, e.x, e.y, o);
         break;
     }
     case Kind::DOOR:
@@ -329,10 +334,10 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
         const Bool floating = e.variant == "sunstone" || e.variant == "heartc";
         const Float bob = floating && e.vz == 0.0f ? std::sin(world.time * 3.0f) * 2.0f + 3.0f : 0.0f;
         r.Draw("shadow", e.x, e.y, shadow);
-        r.Draw(PickupSprite(e, tick), e.x, e.y - e.z - bob, o);
+        r.Draw(PickupSprite(r, e, tick), e.x, e.y - e.z - bob, o);
         if (e.variant == "sunstone" && tick % 20 < 10)
         {
-            r.Draw("sparkle_" + std::to_string((tick / 4) % 3), e.x + 8.0f, e.y - 22.0f - bob, {});
+            r.DrawAnimation("sparkle", TickTime(tick), e.x + 8.0f, e.y - 22.0f - bob, {});
         }
         break;
     }
@@ -342,15 +347,13 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
         break;
     case Kind::BLOB:
     {
-        Int32 frame = 0;
-        if (e.state == 1)
-            frame = 2;
-        else if (e.anim < 0.12f)
-            frame = 1;
-        else
-            frame = static_cast<Int32>(e.anim * 3.0f) % 2;
+        // Squashed while hopping (state 1) and just after landing, otherwise wobbling
+        const std::string blob = "blob_" + e.variant;
+        const SpriteId sprite = e.state == 1      ? r.Find(blob + "_2")
+                                : e.anim < 0.12f ? r.Find(blob + "_1")
+                                                 : r.AnimationFrame(blob, e.anim);
         r.Draw("shadow", e.x, e.y, shadow);
-        r.Draw("blob_" + e.variant + "_" + std::to_string(frame), e.x, e.y - e.z, o);
+        r.Draw(sprite, e.x, e.y - e.z, o);
         break;
     }
     case Kind::POD:
@@ -361,14 +364,12 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
     case Kind::BEETLE:
     case Kind::ANT:
         o.flipX = e.dir == Dir::LEFT;
-        r.Draw(std::string(e.kind == Kind::BEETLE ? "beetle_" : "ant_") + DirName(e.dir) + "_" +
-                   std::to_string(static_cast<Int32>(e.anim * 7.0f) % 2),
-               e.x, e.y, o);
+        r.DrawAnimation(std::string(e.kind == Kind::BEETLE ? "beetle_" : "ant_") + DirName(e.dir),
+                        e.anim, e.x, e.y, o);
         break;
     case Kind::BAT:
         r.Draw("shadow", e.x, e.y, shadow);
-        r.Draw("bat_" + std::to_string(e.state == 0 ? 1 : static_cast<Int32>(e.anim * 9.0f) % 2),
-               e.x, e.y - e.z, o);
+        r.Draw(e.state == 0 ? r.Find("bat_1") : r.AnimationFrame("bat", e.anim), e.x, e.y - e.z, o);
         break;
     case Kind::BOSS:
     {
@@ -379,10 +380,10 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
         {
             sx += (tick / 2) % 2 == 0 ? -1.0f : 1.0f;
         }
-        std::string name;
+        SpriteId sprite = NO_SPRITE;
         if (e.state == 4 || e.state == 5)
         {
-            name = "boss_flip_" + std::to_string((tick / 6) % 2);
+            sprite = r.AnimationFrame("boss_flip", TickTime(tick));
             if (e.state == 4 && e.timer < 0.8f)
             {
                 sx += (tick / 2) % 2 == 0 ? -1.0f : 1.0f;
@@ -391,22 +392,22 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
         else
         {
             o.flipX = e.dir == Dir::LEFT;
-            const Float rate = e.state == 2 ? 16.0f : 6.0f;
-            name = std::string("boss_") + DirName(e.dir) + "_" +
-                   std::to_string(static_cast<Int32>(e.anim * rate) % 2);
+            // Charging (state 2) scuttles at 16/6 speed
+            const Float speed = e.state == 2 ? 16.0f / 6.0f : 1.0f;
+            sprite = r.AnimationFrame(std::string("boss_") + DirName(e.dir), e.anim * speed);
         }
         if (e.state == 9)
         {
             o.flash = (tick / 3) % 2 == 0 ? 0.9f : 0.0f;
         }
-        r.Draw(name, sx, e.y, o);
+        r.Draw(sprite, sx, e.y, o);
         break;
     }
     case Kind::EFFECT:
     {
         if (e.variant == "leaf")
         {
-            r.Draw("leaf_" + std::to_string((tick / 5) % 2), e.x, e.y, o);
+            r.DrawAnimation("leaf", TickTime(tick), e.x, e.y, o);
             break;
         }
         if (e.variant == "shard")
@@ -414,9 +415,9 @@ void DrawEntity(const World &world, const Entity &e, Renderer2D &r)
             r.Draw("shard", e.x, e.y, o);
             break;
         }
-        const Float t = 1.0f - std::max(0.0f, e.life) / std::max(0.001f, e.timer);
-        const Int32 frame = std::min(e.value - 1, static_cast<Int32>(t * static_cast<Float>(e.value)));
-        r.Draw(e.variant + "_" + std::to_string(frame), e.x, e.y, o);
+        // One-shot effect animations play once over the effect's lifetime
+        const std::string animation = "effect_" + e.variant;
+        r.DrawAnimation(animation, EffectProgress(e) * r.AnimationDuration(animation), e.x, e.y, o);
         break;
     }
     default:
@@ -462,12 +463,12 @@ void RenderWorld(World &world, Renderer2D &r)
         }
         else if (e.kind == Kind::PORTAL)
         {
-            r.Draw("portal_" + std::to_string((world.tickCount / 6) % 4), e.x, e.y - e.hh, {});
+            r.DrawAnimation("portal", TickTime(world.tickCount), e.x, e.y - e.hh, {});
         }
         else
         {
-            const Float t = 1.0f - std::max(0.0f, e.life) / std::max(0.001f, e.timer);
-            r.Draw("dust_" + std::to_string(t < 0.5f ? 0 : 1), e.x, e.y, {});
+            r.DrawAnimation("effect_dust", EffectProgress(e) * r.AnimationDuration("effect_dust"),
+                            e.x, e.y, {});
         }
     }
     // Stump shimmer once the player can use it.
@@ -476,8 +477,9 @@ void RenderWorld(World &world, Renderer2D &r)
         if (e.kind == Kind::STUMP && world.hasSword && (world.tickCount / 8) % 3 != 0)
         {
             const Float a = world.time * 2.0f;
-            r.Draw("sparkle_" + std::to_string((world.tickCount / 5) % 3),
-                   e.x + std::cos(a) * 9.0f, e.y - e.hh + std::sin(a) * 5.0f, {});
+            // Sparkles at 5 ticks per frame instead of 4
+            r.DrawAnimation("sparkle", TickTime(world.tickCount) * 0.8f, e.x + std::cos(a) * 9.0f,
+                            e.y - e.hh + std::sin(a) * 5.0f, {});
         }
     }
 

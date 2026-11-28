@@ -1,0 +1,12 @@
+{
+   "name": "Sign",
+   "properties": {
+      "text": {
+         "type": "Char",
+         "array_count": 512
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

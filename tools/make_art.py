@@ -1597,6 +1597,54 @@ def write_tileset(out_dir):
     print("tiles: %d (%dx%d)" % (len(tiles), w, h))
 
 
+TICK_MS = 1000.0 / 60.0
+NPC_DIRS = {"elder": ["down"], "mira": ["down"], "thim": ["down"], "thim2": ["down"],
+            "tobi": ["down", "right", "up"], "guard": ["down", "right", "up"]}
+
+
+def frames(prefix, count):
+    return ["%s_%d" % (prefix, i) for i in range(count)]
+
+
+def build_animations():
+    """Named animations (Sprite Slicer format), timed to match the game's 60 Hz ticks."""
+    anims = []
+
+    def add(name, sprite_names, duration_ms, loop=True):
+        if isinstance(duration_ms, (int, float)):
+            duration_ms = [duration_ms] * len(sprite_names)
+        anims.append((name, list(zip(sprite_names, duration_ms)), loop))
+
+    for d in ("down", "right", "up"):
+        add("hero_walk_" + d, frames("hero_" + d, 4), 125)
+    add("hero_roll", frames("hero_roll", 4), 1000.0 / 14.0)
+    for npc, dirs in NPC_DIRS.items():
+        for d in dirs:
+            prefix = "%s_%s" % (npc, d)
+            add("%s_walk_%s" % (npc, d), frames(prefix, 4), 125)
+            add("%s_idle_%s" % (npc, d), [prefix + "_0", prefix + "_1"], [2000, 2000.0 / 3.0])
+    for color in ("g", "b", "r"):
+        add("blob_" + color, frames("blob_" + color, 2), 1000.0 / 3.0)
+        add("gem_" + color, frames("gem_" + color, 2), 10 * TICK_MS)
+    for d in ("down", "right", "up"):
+        add("beetle_" + d, frames("beetle_" + d, 2), 1000.0 / 7.0)
+        add("ant_" + d, frames("ant_" + d, 2), 1000.0 / 7.0)
+        add("boss_" + d, frames("boss_" + d, 2), 1000.0 / 6.0)
+    add("boss_flip", frames("boss_flip", 2), 6 * TICK_MS)
+    add("bat", frames("bat", 2), 1000.0 / 9.0)
+    add("sunstone", frames("sunstone", 2), 12 * TICK_MS)
+    add("torch", frames("torch", 2), 8 * TICK_MS)
+    add("sparkle", frames("sparkle", 3), 4 * TICK_MS)
+    add("leaf", frames("leaf", 2), 5 * TICK_MS)
+    add("portal", frames("portal", 4), 6 * TICK_MS)
+    # One-shot effects: the game stretches them over the effect's lifetime
+    add("effect_poof", frames("poof", 4), 100, loop=False)
+    add("effect_hit", frames("hit", 2), 100, loop=False)
+    add("effect_dust", frames("dust", 2), 100, loop=False)
+    add("effect_sparkle", frames("sparkle", 3), 100, loop=False)
+    return anims
+
+
 def write_atlas(out_dir):
     items = sorted(sprites.items(), key=lambda kv: (-kv[1][0].h, kv[0]))
     width = 512
@@ -1613,7 +1661,9 @@ def write_atlas(out_dir):
     height = y + shelf + 1
     height = 1 << (height - 1).bit_length()
     pix = [[None] * width for _ in range(height)]
-    meta = {"width": width, "height": height, "sprites": {}}
+    meta = {"app": "Sprite Slicer", "image": "sprites.png", "width": width, "height": height,
+            "rotation": "none", "trimmed": True, "padding": 1}
+    atlas_sprites = {}
     for name, (c, px, py) in items:
         ox, oy = placed[name]
         for yy in range(c.h):
@@ -1621,11 +1671,31 @@ def write_atlas(out_dir):
                 v = c.get(xx, yy)
                 if v is not None:
                     pix[oy + yy][ox + xx] = v
-        meta["sprites"][name] = {"x": ox, "y": oy, "w": c.w, "h": c.h, "px": px, "py": py}
+        # The pivot (px, py) becomes the centre of the untrimmed source rectangle, which is
+        # where the engine and the game anchor a sprite.
+        source_w = 2 * max(px, c.w - px)
+        source_h = 2 * max(py, c.h - py)
+        trim_x = source_w // 2 - px
+        trim_y = source_h // 2 - py
+        atlas_sprites[name] = {
+            "id": name, "name": name, "x": ox, "y": oy, "width": c.w, "height": c.h,
+            "rotated": False, "trimmed": trim_x != 0 or trim_y != 0 or source_w != c.w or source_h != c.h,
+            "trimX": trim_x, "trimY": trim_y, "sourceWidth": source_w, "sourceHeight": source_h,
+            "sourceX": 0, "sourceY": 0}
+    animations = {}
+    for index, (name, anim_frames, loop) in enumerate(build_animations()):
+        for sprite_name, _ in anim_frames:
+            if sprite_name not in atlas_sprites:
+                raise SystemExit("animation %s uses unknown sprite %s" % (name, sprite_name))
+        animations[name] = {
+            "id": "anim_%03d" % (index + 1), "name": name, "loop": loop, "reverse": False,
+            "speed": 1, "totalDuration": round(sum(ms for _, ms in anim_frames), 3),
+            "frames": [{"sprite": s, "duration": round(ms, 3)} for s, ms in anim_frames]}
     write_png(os.path.join(out_dir, "sprites.png"), width, height, pix)
     with open(os.path.join(out_dir, "sprites.json"), "w") as f:
-        json.dump(meta, f, indent=0, sort_keys=True)
-    print("sprites: %d (%dx%d)" % (len(sprites), width, height))
+        json.dump({"meta": meta, "sprites": atlas_sprites, "animations": animations}, f,
+                  indent=1, sort_keys=True)
+    print("sprites: %d (%dx%d), %d animations" % (len(sprites), width, height, len(animations)))
 
 
 def main():

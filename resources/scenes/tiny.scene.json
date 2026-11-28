@@ -1,0 +1,951 @@
+{
+  "format": "evogine-scene",
+  "version": 1,
+  "entities": [
+    {
+      "id": 1000,
+      "name": "Thimblewick",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MapInfo": {
+          "tilemap": "../maps/tiny.json",
+          "title": "Thimblewick",
+          "music": "tiny",
+          "rooms": false
+        }
+      }
+    },
+    {
+      "id": 1001,
+      "name": "Spawns",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "Spawn portal",
+      "parent": 1001,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            104.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Spawn": {
+          "name": "portal",
+          "dir": "right"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "hero_right_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            0.45
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Spawn hollow",
+      "parent": 1001,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            320.0,
+            -64.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Spawn": {
+          "name": "hollow",
+          "dir": "down"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "hero_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            0.45
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 1002,
+      "name": "Warps",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Portal to woods/stump",
+      "parent": 1002,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            56.0,
+            -348.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            16.0,
+            10.0
+          ],
+          "center": [
+            0.0,
+            10.0
+          ]
+        },
+        "Portal": {
+          "map": "woods",
+          "spawn": "stump"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "portal_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "portal",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Warp to dungeon/entrance",
+      "parent": 1002,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            320.0,
+            -32.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            16.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Warp": {
+          "map": "dungeon",
+          "spawn": "entrance"
+        }
+      }
+    },
+    {
+      "id": 1003,
+      "name": "Triggers",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Trigger",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            320.0,
+            -192.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            32.0,
+            16.0
+          ],
+          "center": [
+            0.0,
+            16.0
+          ]
+        },
+        "Trigger": {
+          "text": "Capo: Look at the size of that grass! Or... the size of us.|Capo: That dark hollow up north must be Root Hollow. Let's go!"
+        }
+      }
+    },
+    {
+      "id": 1004,
+      "name": "NPCs",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Thim",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -320.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "thim",
+          "text": "Thimbling: Oh my! A big-folk, made small! Welcome to Thimblewick.|Thimbling: The beetles have taken Root Hollow, and their master swallowed the Sunstone's light!|Thimbling: The hollow is to the north. Mind the ants - they bite!"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "thim_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "thim_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Thim2",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            104.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "thim2",
+          "text": "Thimbling: When you want to be big again, stand on the leaf portal and ask your hat.|Capo: Ask nicely, please."
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "thim2_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "thim2_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 1005,
+      "name": "Enemies",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Ant",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            232.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "ant"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "ant_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "ant_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Ant",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            456.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "ant"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "ant_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "ant_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Ant",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            536.0,
+            -176.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "ant"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "ant_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "ant_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Ant",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -80.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "ant"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "ant_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "ant_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Ant",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            88.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "ant"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "ant_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "ant_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Blob b",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            184.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "b"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_b_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_b",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Blob b",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -256.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "b"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_b_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_b",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 1006,
+      "name": "Objects",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Sign",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            392.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "Dew Pond.\nFresh this morning!"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            56.0,
+            -80.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            72.0,
+            -80.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            584.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            584.0,
+            -176.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            200.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Pot",
+      "parent": 1006,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            472.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    }
+  ]
+}

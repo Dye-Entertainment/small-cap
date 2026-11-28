@@ -1,0 +1,1770 @@
+{
+  "format": "evogine-scene",
+  "version": 1,
+  "entities": [
+    {
+      "id": 1000,
+      "name": "Hearthwood",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MapInfo": {
+          "tilemap": "../maps/village.json",
+          "title": "Hearthwood",
+          "music": "village",
+          "rooms": false
+        }
+      }
+    },
+    {
+      "id": 1001,
+      "name": "Spawns",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "Spawn start",
+      "parent": 1001,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            104.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Spawn": {
+          "name": "start",
+          "dir": "down"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "hero_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            0.45
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Spawn east",
+      "parent": 1001,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -208.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Spawn": {
+          "name": "east",
+          "dir": "left"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "hero_right_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            0.45
+          ],
+          "flipX": true
+        }
+      }
+    },
+    {
+      "id": 1002,
+      "name": "Warps",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Warp to woods/west",
+      "parent": 1002,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            632.0,
+            -208.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Warp": {
+          "map": "woods",
+          "spawn": "west"
+        }
+      }
+    },
+    {
+      "id": 1003,
+      "name": "NPCs",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Elder",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            328.0,
+            -192.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "elder",
+          "text": "Bram: Ah, Pip! And Capo too, I see.|Capo: Morning, Elder Bram!|Bram: I'm afraid I have grim news. The Sunstone that warms the Rootwood has gone dark.|Bram: Without its light, blobs and beetles have overrun the woods east of the village.|Bram: Folk say the tiny Thimblings guard the stone, deep beneath the old stump. Far too small for us big folk...|Capo: Ahem! Too small for big folk. Not for a hero with a magic hat!|Bram: Ho ho! Then you'll need this. It's old, but it's sharp.",
+          "after": "Bram: The Rootwood lies to the east. Find the old shrink stump, and let Capo do the rest. Be careful, Pip!",
+          "afterIf": "got_sword",
+          "give": "sword"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "elder_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "elder_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Guard",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -208.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "guard",
+          "text": "Guard: Halt, Pip! The Rootwood is crawling with monsters.|Guard: Nobody goes east without a blade. Go see Elder Bram in the square.",
+          "after": "Guard: That's Bram's old sword! Off you go then - and watch out for beetles!",
+          "afterIf": "got_sword",
+          "moveIf": "got_sword",
+          "moveX": 36,
+          "moveY": 10
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "guard_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "guard_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Mira",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            408.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "mira",
+          "text": "Mira: Morning, Pip! Did you know? Cutting bushes and smashing pots sometimes turns up gems.|Mira: Hearts too, if you're feeling bruised. Just don't tell the gardener!"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "mira_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "mira_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Tobi",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            200.0,
+            -256.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Npc": {
+          "npc": "tobi",
+          "text": "Tobi: I saw a glowing stump in the woods! When I stood on it, my hat tingled.|Tobi: Mom says I'm not allowed to go back there. But you have a talking hat!",
+          "wander": true
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "tobi_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "tobi_idle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 1004,
+      "name": "Objects",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Sign",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            568.0,
+            -240.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "East: the Rootwood.\nWest: Hearthwood Village."
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Sign",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            264.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "Hearthwood Village Square.\nPlease keep off the flowers."
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Pot",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            56.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Pot",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            152.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Pot",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            408.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Pot",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            504.0,
+            -224.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Pot",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            200.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Chest (gems20)",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            584.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Chest": {
+          "item": "gems20"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "chest_closed",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 44,
+      "name": "Chest (gems20)",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            264.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Chest": {
+          "item": "gems20"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "chest_closed",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 1005,
+      "name": "Bushes",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            56.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            72.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -160.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            376.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            392.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            152.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            232.0,
+            -320.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            248.0,
+            -320.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            280.0,
+            -320.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            296.0,
+            -320.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            232.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            296.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            344.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            424.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            408.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            568.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            584.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 40,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            568.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            584.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Bush",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Bush": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bush",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    }
+  ]
+}

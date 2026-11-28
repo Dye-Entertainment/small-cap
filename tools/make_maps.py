@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Builds Small Cap's maps and writes them as Tiled JSON (.json maps + tiles.tsj tileset).
+"""Builds Small Cap's maps: the ground tiles as Tiled JSON (.json maps + tiles.tsj tileset) and
+the objects placed on them as evogine editor scenes (../scenes/<map>.scene.json).
 
-Usage: make_maps.py <out_dir>   (reads ../textures/tileset.json next to out_dir)
-The maps open in the Tiled editor; the game reads the same files.
+Usage: make_maps.py <out_dir> [--scenes]   (reads ../textures/tileset.json next to out_dir)
+The tile maps open in Tiled and the scenes in the evogine editor; the game reads both. Scenes are
+edited by hand in the editor, so an existing scene is only overwritten with --scenes.
 """
 import json
 import os
 import random
 import sys
+
+from scene_export import write_scene
 
 T = 16
 
@@ -115,23 +119,20 @@ class MapBuilder:
             "type": "map", "version": "1.10", "tiledversion": "1.10.2",
             "orientation": "orthogonal", "renderorder": "right-down",
             "width": self.w, "height": self.h, "tilewidth": T, "tileheight": T,
-            "infinite": False, "nextlayerid": 3, "nextobjectid": self.next_id,
-            "properties": [
-                {"name": "title", "type": "string", "value": self.title},
-                {"name": "music", "type": "string", "value": self.music},
-                {"name": "rooms", "type": "bool", "value": self.rooms},
-            ],
+            "infinite": False, "nextlayerid": 2, "nextobjectid": 1,
             "tilesets": [{"firstgid": 1, "source": "../textures/tiles.tsj"}],
             "layers": [
                 {"type": "tilelayer", "name": "ground", "id": 1, "width": self.w,
                  "height": self.h, "x": 0, "y": 0, "opacity": 1, "visible": True, "data": data},
-                {"type": "objectgroup", "name": "objects", "id": 2, "x": 0, "y": 0,
-                 "opacity": 1, "visible": True, "draworder": "topdown", "objects": self.objects},
             ],
         }
         with open(os.path.join(out_dir, self.name + ".json"), "w") as f:
             json.dump(doc, f, separators=(",", ":"))
-        print("%s: %dx%d, %d objects" % (self.name, self.w, self.h, len(self.objects)))
+        scene_dir = os.path.join(os.path.dirname(os.path.abspath(out_dir)), "scenes")
+        written = write_scene(scene_dir, self.name, "../maps/%s.json" % self.name, self.title,
+                              self.music, self.rooms, self.objects, overwrite_scenes)
+        print("%s: %dx%d, %d objects%s" % (self.name, self.w, self.h, len(self.objects),
+                                           "" if written else " (scene kept)"))
 
     def mask(self, grid, x, y, edge):
         def same(xx, yy):
@@ -528,8 +529,14 @@ def write_tsj(out_dir, tileset):
         json.dump(doc, f, indent=1)
 
 
+overwrite_scenes = False
+
+
 def main():
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "resources/maps"
+    global overwrite_scenes
+    args = [a for a in sys.argv[1:] if a != "--scenes"]
+    overwrite_scenes = "--scenes" in sys.argv[1:]
+    out_dir = args[0] if args else "resources/maps"
     os.makedirs(out_dir, exist_ok=True)
     tex_dir = os.path.join(os.path.dirname(os.path.abspath(out_dir)), "textures")
     with open(os.path.join(tex_dir, "tileset.json")) as f:

@@ -1,0 +1,7 @@
+{
+   "name": "Bush",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

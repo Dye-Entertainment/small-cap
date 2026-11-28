@@ -1,0 +1,7 @@
+{
+   "name": "Torch",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

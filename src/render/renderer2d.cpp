@@ -5,6 +5,7 @@
 #include "graphics/vertex_layout.h"
 #include "math/evogine_math.h"
 #include "resource/asset_manager.h"
+#include "resource/sprite_atlas_utils.h"
 #include "utils/logger.h"
 #include "window/window_manager.h"
 
@@ -65,18 +66,20 @@ Bool Renderer2D::Initialize()
     const resource::LoadOptions<resource::Texture> pixel_options{
         graphics::FilterMode::Nearest, graphics::WrapMode::Clamp
     };
-    spriteTexture = asset_manager->Load<resource::Texture>(
-        resource::AssetPath("game://textures/sprites.png"), pixel_options
+    atlas = asset_manager->Load<resource::SpriteAtlas>(
+        resource::AssetPath("game://textures/sprites.json")
     );
+    if (atlas.isValid())
+    {
+        spriteTexture = atlas->texture;
+    }
     tileTexture = asset_manager->Load<resource::Texture>(
         resource::AssetPath("game://textures/tiles.png"), pixel_options
     );
-    auto atlas_json =
-        asset_manager->Read<nlohmann::json>(resource::AssetPath("game://textures/sprites.json"));
     auto tileset_json =
         asset_manager->Read<nlohmann::json>(resource::AssetPath("game://textures/tileset.json"));
-    if (!shaderProgram.isValid() || !spriteTexture.isValid() || !tileTexture.isValid() ||
-        !atlas_json.has_value() || !tileset_json.has_value())
+    if (!shaderProgram.isValid() || !atlas.isValid() || !spriteTexture.isValid() ||
+        !tileTexture.isValid() || !tileset_json.has_value())
     {
         LOGERROR("Failed to load Small Cap's textures or shaders");
         return false;
@@ -87,18 +90,25 @@ Bool Renderer2D::Initialize()
     tileImageWidth = tileset["imagewidth"].get<Float>();
     tileImageHeight = tileset["imageheight"].get<Float>();
 
-    const nlohmann::json &atlas = *atlas_json->Get();
-    const Float atlas_w = atlas["width"].get<Float>();
-    const Float atlas_h = atlas["height"].get<Float>();
-    for (const auto &[name, info] : atlas["sprites"].items())
+    const Float atlas_w = static_cast<Float>(atlas->size.x);
+    const Float atlas_h = static_cast<Float>(atlas->size.y);
+    for (const auto &atlas_sprite : atlas->sprites)
     {
+        if (atlas_sprite.rotated)
+        {
+            LOGWARNING("Sprite %s is stored rotated, which Small Cap does not draw upright",
+                       atlas_sprite.name.c_str());
+        }
         Sprite sprite;
-        const Float x = info["x"].get<Float>();
-        const Float y = info["y"].get<Float>();
-        sprite.width = info["w"].get<Float>();
-        sprite.height = info["h"].get<Float>();
-        sprite.pivotX = info["px"].get<Float>();
-        sprite.pivotY = info["py"].get<Float>();
+        const auto x = static_cast<Float>(atlas_sprite.x);
+        const auto y = static_cast<Float>(atlas_sprite.y);
+        sprite.width = static_cast<Float>(atlas_sprite.width);
+        sprite.height = static_cast<Float>(atlas_sprite.height);
+        // The pivot is the centre of the untrimmed source rectangle (see tools/make_art.py)
+        sprite.pivotX = static_cast<Float>(atlas_sprite.sourceWidth) * 0.5f -
+                        static_cast<Float>(atlas_sprite.trimX);
+        sprite.pivotY = static_cast<Float>(atlas_sprite.sourceHeight) * 0.5f -
+                        static_cast<Float>(atlas_sprite.trimY);
         std::vector<Float> vertices;
         std::vector<UInt32> indices;
         AppendQuad(
@@ -111,12 +121,16 @@ Bool Renderer2D::Initialize()
             reinterpret_cast<const Byte *>(indices.data()), static_cast<UInt32>(indices.size()),
             graphics::IndexType::UnsignedInt, QuadLayout()
         );
-        spriteByName[name] = static_cast<SpriteId>(sprites.size());
+        spriteByName[atlas_sprite.name] = static_cast<SpriteId>(sprites.size());
         sprites.push_back(sprite);
+    }
+    for (UInt32 index = 0; index < atlas->animations.size(); ++index)
+    {
+        animationByName[atlas->animations[index].name] = index;
     }
 
     white = Find("white");
-    LOGINFO("Loaded %zu sprites", sprites.size());
+    LOGINFO("Loaded %zu sprites and %zu animations", sprites.size(), animationByName.size());
     return white != NO_SPRITE;
 }
 
@@ -124,6 +138,7 @@ void Renderer2D::Shutdown()
 {
     materials.clear();
     shaderProgram = {};
+    atlas = {};
     spriteTexture = {};
     tileTexture = {};
 }
@@ -231,6 +246,44 @@ void Renderer2D::Draw(
 )
 {
     Draw(Find(name), x, y, options);
+}
+
+const resource::SpriteAnimation *Renderer2D::FindAnimation(const std::string_view animation) const
+{
+    const auto it = animationByName.find(std::string(animation));
+    if (it == animationByName.end() || !atlas.isValid())
+    {
+        return nullptr;
+    }
+    return &atlas->animations[it->second];
+}
+
+SpriteId Renderer2D::AnimationFrame(
+    const std::string_view animation, const Float time_seconds
+) const
+{
+    const resource::SpriteAnimation *found = FindAnimation(animation);
+    if (!found || found->frames.empty())
+    {
+        return NO_SPRITE;
+    }
+    const UInt32 frame = resource::GetAnimationFrameIndex(*found, time_seconds);
+    const size_t index = std::min<size_t>(frame, found->frames.size() - 1);
+    return static_cast<SpriteId>(found->frames[index].spriteIndex);
+}
+
+Float Renderer2D::AnimationDuration(const std::string_view animation) const
+{
+    const resource::SpriteAnimation *found = FindAnimation(animation);
+    return found ? found->totalDurationSeconds : 0.0f;
+}
+
+void Renderer2D::DrawAnimation(
+    const std::string_view animation, const Float time_seconds, const Float x, const Float y,
+    const DrawOptions &options
+)
+{
+    Draw(AnimationFrame(animation, time_seconds), x, y, options);
 }
 
 TileLayerMesh Renderer2D::BuildTileLayer(

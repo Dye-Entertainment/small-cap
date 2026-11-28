@@ -1,0 +1,13 @@
+{
+   "name": "Door",
+   "properties": {
+      "kind": {
+         "type": "Char",
+         "array_count": 16,
+         "default": "\"locked\""
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

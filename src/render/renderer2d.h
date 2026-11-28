@@ -3,6 +3,7 @@
 #include "resource/asset_proxy.h"
 #include "resource/material.h"
 #include "resource/mesh.h"
+#include "resource/sprite_atlas.h"
 #include "resource/texture.h"
 
 #include "compiled/warning_off.h"
@@ -84,6 +85,16 @@ class Renderer2D final
     void Draw(SpriteId id, Float x, Float y, const DrawOptions &options = {});
     void Draw(std::string_view name, Float x, Float y, const DrawOptions &options = {});
 
+    // Atlas animations (textures/sprites.json): the frame shown time_seconds into the animation,
+    // with its loop setting; NO_SPRITE for an unknown animation.
+    SpriteId AnimationFrame(std::string_view animation, Float time_seconds) const;
+    // Length of one playthrough, 0 for an unknown animation.
+    Float AnimationDuration(std::string_view animation) const;
+    void DrawAnimation(
+        std::string_view animation, Float time_seconds, Float x, Float y,
+        const DrawOptions &options = {}
+    );
+
     TileLayerMesh BuildTileLayer(
         const std::vector<UInt16> &tiles, Int32 width, Int32 height,
         const std::vector<UInt16> &animated_partner
@@ -94,12 +105,15 @@ class Renderer2D final
 
   private:
     resource::Material *GetMaterial(Bool tiles, const Color &tint, Float flash);
+    const resource::SpriteAnimation *FindAnimation(std::string_view animation) const;
 
     resource::AssetProxy<resource::ShaderProgram> shaderProgram;
+    resource::AssetProxy<resource::SpriteAtlas> atlas;
     resource::AssetProxy<resource::Texture> spriteTexture;
     resource::AssetProxy<resource::Texture> tileTexture;
     std::vector<Sprite> sprites;
     std::unordered_map<std::string, SpriteId> spriteByName;
+    std::unordered_map<std::string, UInt32> animationByName;
     std::unordered_map<UInt64, resource::Material *> materials;
     SpriteId white = NO_SPRITE;
     Int32 tileColumns = 16;

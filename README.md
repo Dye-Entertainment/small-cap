@@ -42,8 +42,42 @@ make deploy        # pushes site/ to the gh-pages branch
 make assets        # regenerates textures, maps, sounds and music
 ```
 
-The maps in `resources/maps` are regular Tiled JSON files (tileset `resources/textures/tiles.tsj`),
-so they can be opened in Tiled; `make assets` regenerates them from `tools/make_maps.py`.
+### Maps and scenes
+
+Each area is two files:
+
+- `resources/maps/<map>.json`: the ground tiles, a regular Tiled JSON map (tileset
+  `resources/textures/tiles.tsj`), so it opens in Tiled.
+- `resources/scenes/<map>.scene.json`: everything placed on it (spawn points, warps, triggers,
+  NPCs, enemies, chests, signs, pots, bushes, ...), an
+  [evogine editor](https://github.com/Dye-Entertainment/evogine-editor) scene. Open it with
+  **File > Open Scene...**: the editor loads the game's components from
+  `resources/scenes/templates` and draws the Tiled map underneath, so objects can be placed on the
+  tiles.
+
+In a scene, the root entity's `MapInfo` names the Tiled map and holds the area's title, music and
+whether the camera snaps to rooms. Every object is an entity with:
+
+| Component | Meaning |
+| --- | --- |
+| `Transform` | The object's pivot, the middle of its bottom edge, in game pixels with y up |
+| `Area` | Its size (`halfExtents`) and where its middle sits above the pivot (`center`) |
+| `Spawn`, `Warp`, `Enemy`, `Npc`, `Chest`, ... | What it is, with that object's settings |
+| `Conditions` | Optional `showIf` / `hideIf` / `openIf` story conditions |
+| `Sprite`, `SpriteAnimator` | Only a preview for the editor; the game picks sprites itself |
+
+Entity ids are saved with the player's progress (opened chests, beaten dungeon enemies, ...), so
+keep an object's id when moving it. `make assets` regenerates the Tiled maps from
+`tools/make_maps.py` but leaves existing scenes alone; `python3 tools/make_maps.py resources/maps
+--scenes` overwrites them from the script.
+
+### Sprites and animations
+
+`resources/textures/sprites.json` is a Sprite Slicer atlas, which the game loads through the
+engine's sprite atlas reader. Each sprite's pivot is the centre of its untrimmed source rectangle.
+Animations (`hero_walk_down`, `blob_g`, `torch`, `effect_poof`, ...) are listed in the same file
+with their frame durations, and the game picks frames with the engine's animation timing.
+`tools/make_art.py` generates the image and the atlas, including the animation table.
 
 The title screen, HUD, dialog boxes, pause and ending are drawn with the engine's RmlUi UI backend: `resources/ui/game.rml` and
 `game.rcss` lay them out on the 240x160 screen (1dp = one game pixel) and the game fills in a

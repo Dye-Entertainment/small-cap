@@ -1,0 +1,24 @@
+{
+   "name": "MapInfo",
+   "properties": {
+      "tilemap": {
+         "type": "Char",
+         "array_count": 128
+      },
+      "title": {
+         "type": "Char",
+         "array_count": 32
+      },
+      "music": {
+         "type": "Char",
+         "array_count": 16
+      },
+      "rooms": {
+         "type": "Bool",
+         "default": "false"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

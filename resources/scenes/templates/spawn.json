@@ -1,0 +1,17 @@
+{
+   "name": "Spawn",
+   "properties": {
+      "name": {
+         "type": "Char",
+         "array_count": 32
+      },
+      "dir": {
+         "type": "Char",
+         "array_count": 8,
+         "default": "\"down\""
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

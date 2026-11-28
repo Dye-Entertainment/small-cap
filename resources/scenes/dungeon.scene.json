@@ -1,0 +1,2066 @@
+{
+  "format": "evogine-scene",
+  "version": 1,
+  "entities": [
+    {
+      "id": 1000,
+      "name": "Root Hollow",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MapInfo": {
+          "tilemap": "../maps/dungeon.json",
+          "title": "Root Hollow",
+          "music": "dungeon",
+          "rooms": true
+        }
+      }
+    },
+    {
+      "id": 1001,
+      "name": "Spawns",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Spawn entrance",
+      "parent": 1001,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -448.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Spawn": {
+          "name": "entrance",
+          "dir": "up"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "hero_up_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            0.45
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 1002,
+      "name": "Warps",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Warp to tiny/hollow",
+      "parent": 1002,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -480.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Warp": {
+          "map": "tiny",
+          "spawn": "hollow"
+        }
+      }
+    },
+    {
+      "id": 1003,
+      "name": "Triggers",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Trigger",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -400.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            24.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Trigger": {
+          "text": "Capo: Brr, it's damp in here.|Capo: Doors that won't budge usually need a key... or a clever switch. Let's look around!"
+        }
+      }
+    },
+    {
+      "id": 49,
+      "name": "Trigger",
+      "parent": 1003,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            24.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Trigger": {
+          "requires": "!boss_dead",
+          "text": "Capo: That's the Bramble Beetle! Its shell is too tough for your sword...|Capo: Make it charge into a wall. When it's flipped over, strike its belly!"
+        }
+      }
+    },
+    {
+      "id": 1004,
+      "name": "Enemies",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Blob r",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            312.0,
+            -224.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_r_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_r",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Blob r",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            408.0,
+            -224.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_r_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_r",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Blob r",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            312.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_r_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_r",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Blob r",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            408.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_r_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_r",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Pod",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            200.0,
+            -192.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "pod"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pod_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Pod",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            40.0,
+            -288.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "pod"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pod_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Bat",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            72.0,
+            -96.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "bat"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bat_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "bat",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Bat",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -80.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "bat"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bat_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "bat",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Beetle",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            536.0,
+            -272.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "beetle"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "beetle_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "beetle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Beetle",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            664.0,
+            -224.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "beetle"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "beetle_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "beetle_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Blob r",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -256.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "blob",
+          "color": "r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "blob_r_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "blob_r",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Pod",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            680.0,
+            -288.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "pod"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pod_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Bat",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -208.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "bat"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bat_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "bat",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Bat",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -112.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "bat"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "bat_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "bat",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 47,
+      "name": "Boss",
+      "parent": 1004,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -80.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Enemy": {
+          "kind": "boss"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "boss_down_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "boss_down",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 1005,
+      "name": "Objects",
+      "parent": 1000,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "Door (shutter)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -336.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "center": [
+            0.0,
+            16.0
+          ]
+        },
+        "Door": {
+          "kind": "shutter"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_shutter_h",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Door (shutter)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            240.0,
+            -240.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            16.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Door": {
+          "kind": "shutter"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_shutter_v",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Door (locked)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            480.0,
+            -240.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            16.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Door": {
+          "kind": "locked"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_locked_v",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Door (boss)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -176.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "center": [
+            0.0,
+            16.0
+          ]
+        },
+        "Door": {
+          "kind": "boss"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_boss_h",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Door (shutter)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -176.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "center": [
+            0.0,
+            16.0
+          ]
+        },
+        "Door": {
+          "kind": "shutter"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_shutter_h",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Door (shutter)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -176.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "center": [
+            0.0,
+            16.0
+          ]
+        },
+        "Door": {
+          "kind": "shutter"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "door_shutter_h",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Torch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            296.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Torch": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "torch_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "torch",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Torch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            424.0,
+            -368.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Torch": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "torch_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "torch",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Pot (heart)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            264.0,
+            -464.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "heart"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Pot (gem_b)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            456.0,
+            -464.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "gem_b"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Pot",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            456.0,
+            -352.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Sign",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            328.0,
+            -416.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "ROOT HOLLOW\nThe Bramble Beetle sleeps within.\nTurn back, small one!"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Switch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            56.0,
+            -208.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Switch": {
+          "target": "w_switch",
+          "heavy": true
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "switch_up",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Block",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            104.0,
+            -256.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Block": {
+          "lock": "w_switch"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "block",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Chest (key)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            168.0,
+            -288.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Chest": {
+          "item": "key"
+        },
+        "Conditions": {
+          "showIf": "w_switch"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "chest_closed",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Sign",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            152.0,
+            -240.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "A heavy switch. Something bigger than you will have to sit on it."
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Pot (heart)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            24.0,
+            -32.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "heart"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Pot (gem_b)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            216.0,
+            -32.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "gem_b"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Pot (heart)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            24.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "heart"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Pot (gem_r)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            216.0,
+            -144.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pot": {
+          "drop": "gem_r"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "pot",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Chest (gems50)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            120.0,
+            -64.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Chest": {
+          "item": "gems50"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "chest_closed",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Switch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -64.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Switch": {
+          "target": "ne_s1",
+          "heavy": true
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "switch_up",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "Block",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            552.0,
+            -112.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Block": {
+          "lock": "ne_s1"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "block",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 40,
+      "name": "Switch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            648.0,
+            -64.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Switch": {
+          "target": "ne_s2",
+          "heavy": true
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "switch_up",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Block",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            648.0,
+            -112.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Block": {
+          "lock": "ne_s2"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "block",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Chest (bigkey)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            600.0,
+            -48.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Chest": {
+          "item": "bigkey"
+        },
+        "Conditions": {
+          "showIf": "ne_s1&ne_s2"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "chest_closed",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 44,
+      "name": "Sign",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            504.0,
+            -128.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Sign": {
+          "text": "Two heavy switches. Two heavy blocks. Coincidence?"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sign",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 45,
+      "name": "Torch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            264.0,
+            -32.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Torch": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "torch_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "torch",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 46,
+      "name": "Torch",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            456.0,
+            -32.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Torch": {},
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "torch_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "torch",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 48,
+      "name": "Pickup (sunstone)",
+      "parent": 1005,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            360.0,
+            -48.0,
+            0.0
+          ]
+        },
+        "Area": {
+          "halfExtents": [
+            8.0,
+            8.0
+          ],
+          "center": [
+            0.0,
+            8.0
+          ]
+        },
+        "Pickup": {
+          "item": "sunstone"
+        },
+        "Conditions": {
+          "showIf": "boss_dead"
+        },
+        "Sprite": {
+          "atlas": "../textures/sprites.json",
+          "sprite": "sunstone_0",
+          "pixelsPerUnit": 1.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false
+        },
+        "SpriteAnimator": {
+          "animation": "sunstone",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    }
+  ]
+}

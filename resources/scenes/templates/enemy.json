@@ -1,0 +1,17 @@
+{
+   "name": "Enemy",
+   "properties": {
+      "kind": {
+         "type": "Char",
+         "array_count": 16,
+         "default": "\"blob\""
+      },
+      "color": {
+         "type": "Char",
+         "array_count": 8
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

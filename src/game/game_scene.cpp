@@ -767,11 +767,14 @@ void GameScene::RenderEnding()
     for (Int32 i = 0; i < 14; ++i)
     {
         const Float a = t * 0.4f + static_cast<Float>(i) * 0.449f;
-        r.Draw("sparkle_" + std::to_string((world.tickCount / 6 + i) % 3),
+        const Float sparkle_time =
+            (static_cast<Float>(world.tickCount + 6 * i) + 0.5f) * TICK * (4.0f / 6.0f);
+        r.DrawAnimation("sparkle", sparkle_time,
                120.0f + std::cos(a) * (60.0f + 10.0f * std::sin(t + i)),
                62.0f + std::sin(a) * 34.0f, o);
     }
-    r.Draw("sunstone_" + std::to_string((world.tickCount / 12) % 2), 120.0f, 64.0f, o);
+    const Float sunstone_time = (static_cast<Float>(world.tickCount) + 0.5f) * TICK;
+    r.DrawAnimation("sunstone", sunstone_time, 120.0f, 64.0f, o);
     r.Draw("capo_small", 106.0f, 84.0f + std::sin(t * 3.0f) * 1.5f, o);
     r.Draw("hero_down_0", 126.0f, 86.0f, o);
 }

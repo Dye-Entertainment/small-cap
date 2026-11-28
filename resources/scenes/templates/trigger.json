@@ -1,0 +1,16 @@
+{
+   "name": "Trigger",
+   "properties": {
+      "requires": {
+         "type": "Char",
+         "array_count": 64
+      },
+      "text": {
+         "type": "Char",
+         "array_count": 512
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

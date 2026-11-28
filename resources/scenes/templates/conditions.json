@@ -1,0 +1,20 @@
+{
+   "name": "Conditions",
+   "properties": {
+      "showIf": {
+         "type": "Char",
+         "array_count": 64
+      },
+      "hideIf": {
+         "type": "Char",
+         "array_count": 64
+      },
+      "openIf": {
+         "type": "Char",
+         "array_count": 64
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,0 +1,16 @@
+{
+   "name": "Warp",
+   "properties": {
+      "map": {
+         "type": "Char",
+         "array_count": 32
+      },
+      "spawn": {
+         "type": "Char",
+         "array_count": 32
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}
