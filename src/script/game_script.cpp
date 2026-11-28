@@ -1,6 +1,6 @@
 #include "script/game_script.h"
 
-#include "script/physics2d_bindings.h"
+#include "script/physics2d/physics2d_bindings.h"
 #include "utils/logger.h"
 
 #include "compiled/warning_off.h"
