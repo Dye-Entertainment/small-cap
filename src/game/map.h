@@ -2,6 +2,9 @@
 #include "audio/sound.h"
 #include "render/renderer2d.h"
 
+// Loading areas: an evogine editor scene (resources/scenes/<name>.scene.json) for the objects and
+// the Tiled map it names for the tiles. What the objects do is up to the scripts (scripts/).
+
 #include "compiled/warning_off.h"
 #include <string>
 #include <unordered_map>
@@ -39,6 +42,8 @@ struct Map
 {
     std::string name;
     std::string title;
+    // Track name from the scene's MapInfo ("village", ... or "none")
+    std::string musicName;
     Int32 width = 0;
     Int32 height = 0;
     std::vector<UInt16> ground;

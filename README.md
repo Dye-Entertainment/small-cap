@@ -42,6 +42,29 @@ make deploy        # pushes site/ to the gh-pages branch
 make assets        # regenerates textures, maps, sounds and music
 ```
 
+The build also needs [Haxe](https://haxe.org) 4.3 or later on `PATH`, which compiles the game
+scripts.
+
+### Scripts
+
+The gameplay is written in Haxe under `scripts/` and compiled to `resources/scripts/game.js`, which
+the engine runs on QuickJS (see `evogine/docs/scripting.md`). The C++ side keeps the renderer,
+audio, input, the RmlUi screens, map loading and the fixed 60 Hz tick:
+
+- `scripts/src/Main.hx`: the entry point; it exports `smallcap.game.tick` and `render`.
+- `scripts/src/game/Game.hx`: title, dialog, items, warps, music, the ending and the UI state.
+- `scripts/src/game/World.hx`: the area, collision, rooms, the camera and drawing order.
+- `scripts/src/game/Player.hx`, `objects/`, `enemies/`: one class per kind of object, which
+  `Spawner.hx` picks by the scene object's type. Each class overrides `Entity`'s `setup`,
+  `update`, `draw`, `interact` and `onSwordHit`, like a Unity behaviour.
+- `scripts/src/native/`: the externs for the C++ bindings, which are in
+  `src/script/game_bindings.cpp` (`smallcap.map`, `smallcap.render`, `smallcap.audio`,
+  `smallcap.ui`).
+
+`make linux` recompiles the scripts. While the native game runs, `cd scripts && haxe build.hxml`
+reloads them in place and keeps the game's state; set `SMALLCAP_NO_HOT_RELOAD=1` to turn that
+off.
+
 ### Maps and scenes
 
 Each area is two files:

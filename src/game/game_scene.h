@@ -1,10 +1,10 @@
 #pragma once
 #include "core/scene.h"
-#include "game/world.h"
 #include "input/controls.h"
 #include "render/renderer2d.h"
-#include "ui/game_ui.h"
 #include "resource/raw_texture.h"
+#include "script/game_script.h"
+#include "ui/game_ui.h"
 
 #include "compiled/warning_off.h"
 #include <future>
@@ -14,78 +14,34 @@
 
 namespace smallcap
 {
-enum class Phase : UInt8
-{
-    TITLE,
-    PLAY,
-    DIALOG,
-    ITEM_GET,
-    FADE_OUT,
-    FADE_IN,
-    SHRINK,
-    GROW,
-    GAME_OVER,
-    PAUSE,
-    ENDING
-};
+constexpr Float TICK = 1.0f / 60.0f;
 
+// Runs the game at a fixed 60 Hz: reads the controls and hands each tick to the scripts
+// (scripts/, see GameScript), which also draw every frame.
 class GameScene final : public core::Scene
 {
   public:
     GameScene(Renderer2D *renderer, GameUi *ui);
+    ~GameScene() override;
     void Update(const double elapsed_seconds) override;
     void Render() override;
 
   private:
-    void Tick();
-    void NewGame();
-    void HandleRequest();
-    void OpenDialog(const std::vector<std::string> &pages);
-    void AdvanceDialog();
-    void FinishDialog();
-    void StartItemGet(const std::string &item);
-    void StartWarp(const std::string &map, const std::string &spawn);
-    void UpdateMusic();
-    // Fills in the UI document's state from the game.
-    void UpdateUi();
-    // The ending's sparkles and characters; its text is in the UI document.
-    void RenderEnding();
-
-    Renderer2D *renderer = nullptr;
-    GameUi *ui = nullptr;
-    World world;
+    GameScript script;
+    Bool running = false;
     Controls controls;
-    Phase phase = Phase::TITLE;
     Double accumulator = 0.0;
-    Float phaseTime = 0.0f;
-    Float brightness = 1.0f;
-    Float playTime = 0.0f;
-
-    // Dialog state.
-    std::vector<std::string> pages;
-    size_t page = 0;
-    Float typed = 0.0f;
-    std::vector<std::string> lines;
-
-    // What happens once the current dialog closes.
-    std::string pendingItem;
-    Bool pendingShrink = false;
-    Bool pendingGrow = false;
-    Bool pendingEnding = false;
-    std::string warpMap;
-    std::string warpSpawn;
-    std::string currentItem;
 
     // Test hook: SMALLCAP_INPUT="right:60 sword:1 wait:30" drives the controls.
-    struct ScriptStep
+    struct InputStep
     {
         std::string buttons;
         Int32 frames = 0;
     };
-    std::vector<ScriptStep> script;
-    size_t scriptIndex = 0;
-    Int32 scriptFrame = 0;
-    void ApplyScript();
+    std::vector<InputStep> inputSteps;
+    size_t inputIndex = 0;
+    Int32 inputFrame = 0;
+    void ApplyInputSteps();
 
     // Test hook: SMALLCAP_SHOTS="120,300" saves screenshots at those ticks, then quits.
     std::vector<Int32> shotTicks;

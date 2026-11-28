@@ -280,7 +280,8 @@ Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer
         {
             tilemap = ReadText(*map_info, "tilemap");
             out.title = ReadText(*map_info, "title");
-            out.music = MusicFromName(ReadText(*map_info, "music"));
+            out.musicName = ReadText(*map_info, "music");
+            out.music = MusicFromName(out.musicName);
             out.rooms = map_info->value("rooms", false);
             continue;
         }
