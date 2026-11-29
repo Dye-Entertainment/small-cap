@@ -1,16 +1,5 @@
 package native;
 
-typedef MapObjectData = {
-	var id:Int;
-	var type:String;
-	var name:String;
-	var x:Float;
-	var y:Float;
-	var w:Float;
-	var h:Float;
-	var props:haxe.DynamicAccess<String>;
-}
-
 typedef MapData = {
 	var name:String;
 	var title:String;
@@ -19,17 +8,23 @@ typedef MapData = {
 	/** In tiles **/
 	var width:Int;
 	var height:Int;
-	var objects:Array<MapObjectData>;
 }
 
-/** Areas: their editor scene (game://scenes/<name>.scene.json) and Tiled map (src/game/map.h). **/
+/**
+	Areas' tiles: the Tiled map named by the MapInfo of the scene loaded into evogine.ecs
+	(src/game/map.h). World.enterMap loads the scene, then the map.
+**/
 @:native("smallcap.map")
 extern class NativeMap {
 	/**
-		Null when the scene or map is missing. The loaded map becomes the one the renderer draws,
-		and the collision world starts over with its solid tiles (Collision.TILES).
+		Null when the scene has no MapInfo or the map is missing. The loaded map becomes the one
+		the renderer draws, and the collision world starts over with its solid tiles
+		(Collision.TILES).
 	**/
 	static function load(name:String):Null<MapData>;
+
+	/** The map loaded last, without loading it again (a hot reload) **/
+	static function current():Null<MapData>;
 
 	/** The dungeon room at a point, rooms numbered row by row **/
 	static function roomAt(x:Float, y:Float):Int;

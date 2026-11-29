@@ -1,0 +1,16 @@
+{
+   "name": "Home",
+   "properties": {
+      "x": {
+         "type": "Double",
+         "default": "0"
+      },
+      "y": {
+         "type": "Double",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

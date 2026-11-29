@@ -1,0 +1,7 @@
+{
+   "name": "Blob",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,0 +1,12 @@
+{
+   "name": "Room",
+   "properties": {
+      "room": {
+         "type": "Int32",
+         "default": "-1"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

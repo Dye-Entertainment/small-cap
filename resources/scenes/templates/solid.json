@@ -1,0 +1,12 @@
+{
+   "name": "Solid",
+   "properties": {
+      "npc": {
+         "type": "Bool",
+         "default": "false"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

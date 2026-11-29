@@ -1,0 +1,28 @@
+{
+   "name": "Interactable",
+   "properties": {
+      "prompt": {
+         "type": "Char",
+         "array_count": 16
+      },
+      "facing": {
+         "type": "Char",
+         "array_count": 8
+      },
+      "reach": {
+         "type": "Float",
+         "default": "0"
+      },
+      "inside": {
+         "type": "Bool",
+         "default": "false"
+      },
+      "requires": {
+         "type": "Char",
+         "array_count": 32
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

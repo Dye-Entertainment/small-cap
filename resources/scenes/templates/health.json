@@ -1,0 +1,16 @@
+{
+   "name": "Health",
+   "properties": {
+      "hp": {
+         "type": "Int32",
+         "default": "1"
+      },
+      "maxHp": {
+         "type": "Int32",
+         "default": "1"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,0 +1,24 @@
+{
+   "name": "Motion",
+   "properties": {
+      "vx": {
+         "type": "Double",
+         "default": "0"
+      },
+      "vy": {
+         "type": "Double",
+         "default": "0"
+      },
+      "z": {
+         "type": "Double",
+         "default": "0"
+      },
+      "vz": {
+         "type": "Double",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,0 +1,16 @@
+{
+   "name": "Collider",
+   "properties": {
+      "id": {
+         "type": "UInt32",
+         "default": "0"
+      },
+      "category": {
+         "type": "UInt32",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

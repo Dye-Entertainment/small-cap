@@ -1,0 +1,7 @@
+{
+   "name": "Interacted",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

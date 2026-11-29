@@ -58,6 +58,9 @@ else()
 endif()
 ADD_RESOURCE_PATH("game,${CMAKE_CURRENT_LIST_DIR}/resources")
 GENERATE_RESOURCE_HEADER()
+# Small Cap's components (the editor's templates): C++ structs, and their fields by name for the
+# scene files and the scripts
+add_component_template_path(${CMAKE_CURRENT_LIST_DIR}/resources/scenes/templates)
 generate_components()
 GENERATE_ECS_HEADER()
 

@@ -1,0 +1,7 @@
+{
+   "name": "Pod",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

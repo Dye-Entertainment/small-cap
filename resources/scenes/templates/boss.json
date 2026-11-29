@@ -1,0 +1,12 @@
+{
+   "name": "Boss",
+   "properties": {
+      "deathTimer": {
+         "type": "Double",
+         "default": "-1"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,0 +1,16 @@
+{
+   "name": "Pushed",
+   "properties": {
+      "x": {
+         "type": "Float",
+         "default": "0"
+      },
+      "y": {
+         "type": "Float",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

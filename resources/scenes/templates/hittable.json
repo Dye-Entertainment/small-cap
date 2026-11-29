@@ -1,0 +1,32 @@
+{
+   "name": "Hittable",
+   "properties": {
+      "stamp": {
+         "type": "Int32",
+         "default": "-1"
+      },
+      "hurt": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knockX": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knockY": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knockTime": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knocked": {
+         "type": "Bool",
+         "default": "false"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

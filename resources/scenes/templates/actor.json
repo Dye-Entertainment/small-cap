@@ -1,0 +1,28 @@
+{
+   "name": "Actor",
+   "properties": {
+      "state": {
+         "type": "Int32",
+         "default": "0"
+      },
+      "timer": {
+         "type": "Double",
+         "default": "0"
+      },
+      "anim": {
+         "type": "Double",
+         "default": "0"
+      },
+      "dir": {
+         "type": "Int32",
+         "default": "0"
+      },
+      "value": {
+         "type": "Int32",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}
