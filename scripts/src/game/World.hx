@@ -1,56 +1,90 @@
 package game;
 
+import components.Actor;
+import components.Area;
+import components.Bat;
+import components.Collider;
+import components.Dead;
+import components.Effect;
+import components.Hidden;
+import components.Hittable;
+import components.Lifetime;
+import components.Motion;
+import components.Pickup;
+import components.Room;
+import components.Transform;
 import evogine.Physics2D;
 import evogine.Physics2D.MoveResult;
 import evogine.Random;
-import game.objects.Effect;
-import game.objects.Pickup;
+import evogine.ecs.Ecs;
+import evogine.ecs.Entity;
+import evogine.ecs.Scene;
 import native.NativeCamera;
 import native.NativeFlags;
 import native.NativeMap;
-import render.Gfx;
+import render.DrawOptions;
 
 /**
-	One area being played: the things in it, the player and the story. Collisions, rooms, the
-	camera, the story flags and the random numbers are the engine's and the game's C++ (see
-	src/script/game_bindings.h); this decides what happens.
+	The area being played and the story around it: what the systems share. The entities are the
+	area's scene (evogine.ecs, in C++) and what they do is its systems (game.systems); collisions,
+	rooms, the camera, the story flags and the random numbers are C++ too (src/script/game_bindings.h).
 **/
 class World {
 	public static inline var TICK = 1.0 / 60.0;
 	public static inline var TILE = 16;
 	public static inline var SCREEN_W = 240.0;
 	public static inline var SCREEN_H = 160.0;
-	static inline var ROOM_SCROLL_TIME = 0.55;
+
+	/** The player's colliders: the feet walk into things, the body gets hurt **/
+	public static inline var PLAYER_HALF_WIDTH = 5.0;
+	public static inline var PLAYER_FEET_HEIGHT = 8.0;
+	public static inline var PLAYER_BODY_HEIGHT = 13.0;
+
+	/** The world the systems work on **/
+	public static var current(default, null):World;
 
 	public var map:MapData = null;
-	public var entities:Array<Entity> = [];
-	/** Spawned during a tick; added after the update so the update loop sees a fixed list **/
-	public var spawned:Array<Entity> = [];
-	public var player = new Player();
+	/** The area's scene and its systems **/
+	public var scene:Scene = null;
+
+	/** The player's entity and its colliders: the feet (Collision.PLAYER) and body (PLAYER_HURT) **/
+	public var player:Entity = Entity.NONE;
+	public var feet = 0;
+	public var body = 0;
+
+	// What the player has, across areas
+	public var hp = 6;
+	public var maxHp = 6;
 	public var gems = 0;
 	public var keys = 0;
 	public var bigKey = false;
 	public var hasSword = false;
+
+	/** This tick's buttons **/
+	public var controls = new Controls();
 	public var time = 0.0;
+	public var tickCount = 0;
+	/** The camera scrolls between dungeon rooms this tick: everything but the player stands still **/
+	public var scrolling = false;
 	/** The dungeon room the camera shows **/
 	public var room = -1;
-	var scrollRoom = -1;
-	var scrollPlayerX = 0.0;
-	var scrollPlayerY = 0.0;
+	public var scrollRoom = -1;
+	public var scrollPlayerX = 0.0;
+	public var scrollPlayerY = 0.0;
+
+	/** What the game should do once the tick is over **/
 	public var request = new Request();
+	/** The action the player could take ("Talk", "Open", ...) **/
 	public var prompt = "";
 	public var spawnMap = "";
 	public var spawnName = "";
 	public var rng = new Random(0xC0FFEE);
-	public var bossDeathTimer = -1.0;
-	public var tickCount = 0;
 	/** Test hook: no regular enemies (SMALLCAP_PEACE) **/
 	public var peaceful = false;
 
-	final bySerial = new Map<Int, Entity>();
-	var nextSerial = 1;
-
-	public function new() {}
+	public function new() {
+		current = this;
+	}
 
 	public var mapName(get, never):String;
 
@@ -76,6 +110,65 @@ class World {
 		return map == null ? 0.0 : map.height * TILE;
 	}
 
+	// Areas
+
+	/** Loads an area's scene afresh (everything in it respawns); its systems put the player at `spawn` **/
+	public function enterMap(name:String, spawn:String):Bool {
+		var path = 'game://scenes/$name.scene.json';
+		if (scene != null) {
+			scene.dispose();
+			scene = null;
+		}
+		player = Entity.NONE;
+		spawnMap = name;
+		spawnName = spawn;
+		room = -1;
+		scrolling = false;
+		var data = Ecs.load(path);
+		// The map reads the scene's MapInfo and starts a new collision world with its tiles
+		var loaded = data == null ? null : NativeMap.load(name);
+		if (loaded == null) {
+			evogine.Log.error('Cannot load area $name');
+			return false;
+		}
+		map = loaded;
+		scene = Scene.start(path, data.systems, data.ids);
+		return true;
+	}
+
+	/**
+		Starts new systems on the area that is still loaded: after a hot reload, the entities and
+		their colliders stayed in C++
+	**/
+	public function resume(path:String, systems:Array<String>):Bool {
+		var loaded = NativeMap.current();
+		if (loaded == null) {
+			return false;
+		}
+		map = loaded;
+		scene = Scene.start(path, systems);
+		return true;
+	}
+
+	/** One fixed tick of the area **/
+	public function tick(controls:Controls):Void {
+		this.controls = controls;
+		tickCount++;
+		time += TICK;
+		scrolling = NativeCamera.isScrolling();
+		NativeCamera.update(TICK);
+		prompt = "";
+		if (scene != null) {
+			scene.update(TICK);
+		}
+	}
+
+	public function render():Void {
+		if (scene != null) {
+			scene.render();
+		}
+	}
+
 	// Flags and conditions
 
 	public inline function hasFlag(flag:String):Bool {
@@ -95,7 +188,7 @@ class World {
 		NativeCamera.shake(seconds);
 	}
 
-	// Rooms
+	// Rooms and the camera
 
 	public inline function roomAt(x:Float, y:Float):Int {
 		return NativeMap.roomAt(x, y);
@@ -105,54 +198,114 @@ class World {
 		return Box.fromArray(NativeMap.roomBounds(room));
 	}
 
+	/** The room the player stands in, -1 outside dungeons **/
+	public function playerRoom():Int {
+		var p:Body = player;
+		return rooms ? roomAt(p.x, p.y - 4.0) : -1;
+	}
+
 	public function roomHasEnemies(room:Int):Bool {
 		return query(roomBounds(room), Collision.ENEMY).length > 0;
 	}
 
-	// Collisions: every entity has a collider in the physics2d world
-
-	/** Puts an entity into the area **/
-	function add(e:Entity):Void {
-		e.serial = nextSerial++;
-		bySerial.set(e.serial, e);
-		var b = colliderBox(e);
-		e.collider = Physics2D.addBox(b.x0, b.y0, b.x1, b.y1, Collision.categoryOf(e), e.serial);
-		entities.push(e);
+	/** Shows the room the player stands in (or follows them outside dungeons), without scrolling **/
+	public function enterRoomAtPlayer():Void {
+		room = playerRoom();
+		NativeCamera.set(0.0, 0.0);
+		syncPlayer();
+		updateCamera();
 	}
 
-	function remove(e:Entity):Void {
-		Physics2D.remove(e.collider);
-		bySerial.remove(e.serial);
+	public function updateCamera():Void {
+		if (rooms) {
+			if (!NativeCamera.isScrolling()) {
+				var bounds = roomBounds(room);
+				NativeCamera.set(bounds.x0, bounds.y0);
+			}
+			return;
+		}
+		var p:Body = player;
+		NativeCamera.follow(p.x, p.y - 10.0);
 	}
 
-	/** Its box, raised by how high it is off the ground (what the sword hits) **/
-	static inline function colliderBox(e:Entity):Box {
-		return new Box(e.x - e.hw, e.y - e.hh * 2.0 - e.z, e.x + e.hw, e.y - e.z);
+	// Entities
+
+	/** Still in play: not dead (removed at the end of the tick) and not hidden **/
+	public inline function live(e:Entity):Bool {
+		return e.valid && !e.has(Dead.ID) && !e.has(Hidden.ID);
+	}
+
+	/** Gone at the end of the tick; out of every collision query right away **/
+	public function kill(e:Entity):Void {
+		if (!e.valid || e.has(Dead.ID)) {
+			return;
+		}
+		Dead.add(e);
+		sync(e);
+	}
+
+	/** A new entity at a pivot, with a Transform (and nothing else) **/
+	public function create(x:Float, y:Float):Entity {
+		var e = Entity.create();
+		Transform.add(e);
+		(e : Body).moveTo(x, y);
+		return e;
+	}
+
+	// Collisions: every entity with an Area has a collider in the physics2d world
+
+	/** Gives the entity its collider **/
+	public function addCollider(e:Entity):Void {
+		var b = (e : Body).raisedBox();
+		var category = Collision.categoryOf(e);
+		var collider = Collider.add(e);
+		collider.id = Physics2D.addBox(b.x0, b.y0, b.x1, b.y1, category, e);
+		collider.category = category;
+	}
+
+	public function removeCollider(e:Entity):Void {
+		var collider = Collider.of(e);
+		if (collider != null) {
+			Physics2D.remove(collider.id);
+			e.remove(Collider.ID);
+		}
 	}
 
 	/** Moves the entity's collider to where the entity is and what it is now **/
 	public function sync(e:Entity):Void {
-		var b = colliderBox(e);
-		Physics2D.sync(e.collider, b.x0, b.y0, b.x1, b.y1, Collision.categoryOf(e));
+		var collider = Collider.of(e);
+		if (collider == null) {
+			return;
+		}
+		var b = (e : Body).raisedBox();
+		var category = Collision.categoryOf(e);
+		Physics2D.sync(collider.id, b.x0, b.y0, b.x1, b.y1, category);
+		collider.category = category;
 	}
 
-	function syncAll():Void {
-		for (e in entities) {
-			sync(e);
-		}
+	public function syncPlayer():Void {
+		var p:Body = player;
+		var x = p.x;
+		var y = p.y;
+		Physics2D.setBox(feet, x - PLAYER_HALF_WIDTH, y - PLAYER_FEET_HEIGHT, x + PLAYER_HALF_WIDTH, y);
+		Physics2D.setBox(body, x - PLAYER_HALF_WIDTH, y - PLAYER_BODY_HEIGHT, x + PLAYER_HALF_WIDTH, y);
+	}
+
+	inline function colliderOf(e:Entity):Int {
+		var collider = Collider.of(e);
+		return collider == null ? 0 : collider.id;
 	}
 
 	/** Something in the mask's categories overlaps the box **/
 	public inline function overlaps(b:Box, mask:Int, ?ignore:Entity):Bool {
-		return Physics2D.overlaps(b.x0, b.y0, b.x1, b.y1, mask, ignore == null ? 0 : ignore.collider);
+		return Physics2D.overlaps(b.x0, b.y0, b.x1, b.y1, mask, ignore == null ? 0 : colliderOf(ignore));
 	}
 
-	/** The entities in the mask's categories overlapping the box, in spawn order **/
+	/** The live entities in the mask's categories overlapping the box, in entity order **/
 	public function query(b:Box, mask:Int):Array<Entity> {
-		var found = [];
-		for (serial in Physics2D.query(b.x0, b.y0, b.x1, b.y1, mask, 0)) {
-			var e = bySerial.get(serial);
-			if (e != null && e.alive && !e.hidden) {
+		var found:Array<Entity> = [];
+		for (e in Physics2D.query(b.x0, b.y0, b.x1, b.y1, mask, 0)) {
+			if (live(e)) {
 				found.push(e);
 			}
 		}
@@ -161,17 +314,23 @@ class World {
 
 	/** The box overlaps this entity's collider **/
 	public inline function touches(b:Box, e:Entity):Bool {
-		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, e.collider);
+		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, colliderOf(e));
+	}
+
+	/** The middle of the player is inside this entity's collider (stumps, portals) **/
+	public function playerInside(e:Entity):Bool {
+		var p:Body = player;
+		return Physics2D.contains(colliderOf(e), p.x, p.y - 4.0);
 	}
 
 	/** The box overlaps the player's feet (warps, pickups, ...) **/
 	public inline function touchesPlayer(b:Box):Bool {
-		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, player.feet);
+		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, feet);
 	}
 
 	/** The box overlaps the player's body, where things hurt **/
 	public inline function hitsPlayer(b:Box):Bool {
-		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, player.body);
+		return Physics2D.overlapsCollider(b.x0, b.y0, b.x1, b.y1, body);
 	}
 
 	/** Moves an actor one axis at a time; false if either axis was blocked **/
@@ -188,55 +347,75 @@ class World {
 	}
 
 	function tryMove(e:Entity, dx:Float, dy:Float):Bool {
-		var b = e.box();
+		var body:Body = e;
+		var b = body.box();
 		// Bats fly over everything but stay in the map
-		var mask = e.kind == Bat ? 0 : Collision.ACTOR_BLOCKERS;
+		var bat = e.has(Bat.ID);
+		var mask = bat ? 0 : Collision.ACTOR_BLOCKERS;
+		var collider = colliderOf(e);
+		var room = Room.of(e);
 		var result:MoveResult;
-		if (rooms && e.room >= 0) {
+		if (rooms && room != null && room.room >= 0) {
 			// Enemies stay inside their room, off its walls
-			var bounds = roomBounds(e.room);
-			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, e.collider, 0.0, 0, 0.0, bounds.x0 + TILE, bounds.y0 + TILE, bounds.x1 - TILE,
+			var bounds = roomBounds(room.room);
+			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, collider, 0.0, 0, 0.0, bounds.x0 + TILE, bounds.y0 + TILE, bounds.x1 - TILE,
 				bounds.y1 - TILE);
-		} else if (e.kind == Bat) {
-			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, e.collider, 0.0, 0, 0.0, 0.0, 0.0, pixelWidth, pixelHeight);
+		} else if (bat) {
+			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, collider, 0.0, 0, 0.0, 0.0, 0.0, pixelWidth, pixelHeight);
 		} else {
-			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, e.collider, 0.0, 0, 0.0);
+			result = Physics2D.move(b.x0, b.y0, b.x1, b.y1, dx, dy, mask, collider, 0.0, 0, 0.0);
 		}
 		if (result.blocked) {
 			return false;
 		}
-		e.x += dx;
-		e.y += dy;
+		body.moveTo(body.x + dx, body.y + dy);
 		return true;
 	}
 
-	// Spawning
+	// Spawning: new entities join the node lists of the systems that run after this one
 
-	public function spawnEffect(sprite:String, x:Float, y:Float, duration:Float):Effect {
-		var e = new Effect(sprite, x, y, duration);
-		spawned.push(e);
+	/** Short-lived visuals: leaves, shards, dust, poofs, hit sparks, sparkles **/
+	public function spawnEffect(sprite:String, x:Float, y:Float, duration:Float):Entity {
+		var e = create(x, y);
+		Effect.add(e).sprite = sprite;
+		Motion.add(e);
+		var lifetime = Lifetime.add(e);
+		lifetime.life = duration;
+		lifetime.duration = duration;
+		return e;
+	}
+
+	/** Something to pick up popping out of something; it blinks away after `life` seconds (-1: stays) **/
+	public function spawnPickup(item:String, x:Float, y:Float, vz:Float, life:Float, value:Int, halfSize:Float):Entity {
+		var e = create(x, y);
+		Area.add(e);
+		(e : Body).resize(halfSize, halfSize);
+		var pickup = Pickup.add(e);
+		pickup.item = item;
+		pickup.value = value;
+		Motion.add(e).vz = vz;
+		Lifetime.add(e).life = life;
+		Actor.add(e);
+		addCollider(e);
 		return e;
 	}
 
 	/** Sometimes a gem or a heart where a bush was cut or an enemy fell **/
 	public function spawnDrop(x:Float, y:Float):Void {
 		var r = rng.nextUnit();
-		var variant = "";
+		var item = "";
 		var value = 1;
 		if (r < 0.28) {
-			variant = "gem_g";
+			item = "gem_g";
 		} else if (r < 0.36) {
-			variant = "gem_b";
+			item = "gem_b";
 			value = 5;
-		} else if (r < 0.52 && player.hp < player.maxHp) {
-			variant = "heart";
+		} else if (r < 0.52 && hp < maxHp) {
+			item = "heart";
 		}
-		if (variant == "") {
-			return;
+		if (item != "") {
+			spawnPickup(item, x, y, 2.2, 9.0, value, 4.0);
 		}
-		var drop = Pickup.drop(variant, x, y, 2.2, 9.0);
-		drop.value = value;
-		spawned.push(drop);
 	}
 
 	// Items
@@ -251,259 +430,30 @@ class World {
 			case "bigkey":
 				bigKey = true;
 			case "heartc":
-				player.maxHp += 2;
-				player.hp = player.maxHp;
+				maxHp += 2;
+				hp = maxHp;
 			case "gems20":
 				gems = Std.int(Math.min(999, gems + 20));
 			case "gems50":
 				gems = Std.int(Math.min(999, gems + 50));
 			case "heart":
-				player.hp = player.maxHp;
+				hp = maxHp;
 			default:
-		}
-	}
-
-	public function placePlayerAtSpawn(spawn:String):Void {
-		for (o in map.objects) {
-			if (o.type == "spawn" && o.name == spawn) {
-				player.x = o.x + o.w * 0.5;
-				player.y = o.y + o.h;
-				player.dir = Dir.fromName(o.props.get("dir"));
-				return;
-			}
-		}
-		evogine.Log.warning('Spawn $spawn not found in ${map.name}');
-		player.x = pixelWidth * 0.5;
-		player.y = pixelHeight * 0.5;
-	}
-
-	/** Loads the area afresh (everything in it respawns) and puts the player at `spawn` **/
-	public function enterMap(name:String, spawn:String):Void {
-		// The load starts a new collision world with the area's tiles
-		var loaded = NativeMap.load(name);
-		if (loaded == null) {
-			return;
-		}
-		map = loaded;
-		entities = [];
-		spawned = [];
-		bySerial.clear();
-		bossDeathTimer = -1.0;
-		spawnMap = name;
-		spawnName = spawn;
-		for (o in map.objects) {
-			var e = Spawner.spawn(this, o);
-			if (e != null) {
-				add(e);
-			}
-		}
-		placePlayerAtSpawn(spawn);
-		player.enterArea();
-		player.addColliders();
-		enterRoomAtPlayer();
-	}
-
-	/** Shows the room the player stands in (or follows them outside dungeons), without scrolling **/
-	public function enterRoomAtPlayer():Void {
-		room = rooms ? roomAt(player.x, player.y - 4.0) : -1;
-		NativeCamera.set(0.0, 0.0);
-		player.syncColliders();
-		updateCamera();
-	}
-
-	public function updateCamera():Void {
-		if (rooms) {
-			if (!NativeCamera.isScrolling()) {
-				var bounds = roomBounds(room);
-				NativeCamera.set(bounds.x0, bounds.y0);
-			}
-			return;
-		}
-		NativeCamera.follow(player.x, player.y - 10.0);
-	}
-
-	// The tick
-
-	public function update(controls:Controls):Void {
-		tickCount++;
-		time += TICK;
-		var scrolling = NativeCamera.isScrolling();
-		NativeCamera.update(TICK);
-		prompt = "";
-		if (scrolling) {
-			updateRoomScroll();
-			return;
-		}
-		syncAll();
-		player.update(this, controls);
-		player.syncColliders();
-		syncAll();
-		updateObjects();
-		updateBossDeath();
-		for (e in spawned) {
-			add(e);
-		}
-		spawned = [];
-		var kept = [];
-		for (e in entities) {
-			if (e.alive) {
-				kept.push(e);
-			} else {
-				remove(e);
-			}
-		}
-		entities = kept;
-		startRoomScrollIfNeeded();
-		updateCamera();
-	}
-
-	function updateObjects():Void {
-		var playerRoom = rooms ? roomAt(player.x, player.y - 4.0) : -1;
-		var count = entities.length;
-		for (i in 0...count) {
-			var e = entities[i];
-			if (!e.alive) {
-				continue;
-			}
-			if (e.hidden) {
-				if (checkCondition(e.prop("showIf"))) {
-					e.hidden = false;
-					sync(e);
-					spawnEffect("poof", e.x, e.y - 8.0, 0.32);
-					Sfx.play("secret");
-				}
-				continue;
-			}
-			e.anim += TICK;
-			if (e.isEnemy() || e.kind == Seed) {
-				// Enemies only move in the room the player is in, and freeze once the player fell
-				if (rooms && e.room != playerRoom) {
-					continue;
-				}
-				if (player.state != Dead) {
-					e.update(this);
-					sync(e);
-				}
-				continue;
-			}
-			e.update(this);
-			sync(e);
-		}
-	}
-
-	function updateRoomScroll():Void {
-		player.x += scrollPlayerX;
-		player.y += scrollPlayerY;
-		player.moving = true;
-		player.anim += TICK;
-		if (!NativeCamera.isScrolling()) {
-			room = scrollRoom;
-			player.syncColliders();
-			var entered = roomAt(player.x, player.y - 4.0);
-			for (e in entities) {
-				e.onRoomEntered(this, entered);
-				sync(e);
-			}
-			setFlag(map.name + ":room" + entered);
-		}
-	}
-
-	function startRoomScrollIfNeeded():Void {
-		if (!rooms) {
-			return;
-		}
-		var next = roomAt(player.x, player.y - 4.0);
-		if (next == room) {
-			return;
-		}
-		var from = roomBounds(room);
-		var to = roomBounds(next);
-		scrollRoom = next;
-		NativeCamera.scrollTo(to.x0, to.y0, ROOM_SCROLL_TIME);
-		// The player walks 28 pixels into the new room during the scroll
-		var frames = ROOM_SCROLL_TIME / TICK;
-		scrollPlayerX = (to.x0 - from.x0) / SCREEN_W * 28.0 / frames;
-		scrollPlayerY = (to.y0 - from.y0) / SCREEN_H * 28.0 / frames;
-		player.state = Normal;
-		player.charging = false;
-		// Effects and projectiles left in the old room vanish
-		for (e in entities) {
-			if (e.kind == Seed || e.kind == Effect) {
-				e.alive = false;
-				sync(e);
-			}
-		}
-	}
-
-	function updateBossDeath():Void {
-		if (bossDeathTimer < 0.0) {
-			return;
-		}
-		bossDeathTimer += TICK;
-		var boss:Entity = null;
-		for (e in entities) {
-			if (e.kind == Boss && e.alive) {
-				boss = e;
-			}
-		}
-		if (boss == null) {
-			return;
-		}
-		boss.hurt = 0.2;
-		if (tickCount % 8 == 0) {
-			spawnEffect("poof", boss.x + rng.nextRange(-14.0, 14.0), boss.y - 12.0 + rng.nextRange(-12.0, 10.0), 0.32);
-			Sfx.play("enemy_die", 0.6, rng.nextRange(0.8, 1.2));
-		}
-		if (bossDeathTimer > 2.0) {
-			boss.alive = false;
-			sync(boss);
-			setFlag(boss.flag);
-			setFlag("boss_dead");
-			Sfx.play("boss_die");
-			shake(0.5);
-			var heart = Pickup.drop("heartc", boss.x, boss.y, 3.0, -1.0);
-			heart.flag = "roothollow:heartc";
-			heart.hw = 7.0;
-			heart.hh = 7.0;
-			spawned.push(heart);
-			bossDeathTimer = -1.0;
-			Sfx.music("none");
 		}
 	}
 
 	// Drawing
 
-	public function render():Void {
-		NativeCamera.apply(tickCount);
-		Gfx.drawTileLayer(Std.int(time * 2.0));
+	/** Options for most sprites: white flashes while hurt **/
+	public function drawOptions(e:Entity):DrawOptions {
+		var o = new DrawOptions();
+		var hittable = Hittable.of(e);
+		o.flash = hittable != null && hittable.hurt > 0.0 && Std.int(tickCount / 2) % 2 == 0 ? 0.85 : 0.0;
+		return o;
+	}
 
-		// Flat things on the floor first
-		for (e in entities) {
-			if (e.alive && !e.hidden && e.isFlat()) {
-				e.draw(this);
-			}
-		}
-		for (e in entities) {
-			e.drawUnder(this);
-		}
-
-		// Actors and objects by their feet, further down in front; the player in front of
-		// anything level with it
-		Gfx.beginSorted();
-		for (e in entities) {
-			if (e.alive && !e.hidden && !e.isFlat() && !e.isOverlay()) {
-				Gfx.sortKey(e.y);
-				e.draw(this);
-			}
-		}
-		Gfx.sortKey(player.y);
-		player.draw(this);
-		Gfx.endSorted();
-
-		for (e in entities) {
-			if (e.alive && e.isOverlay()) {
-				e.draw(this);
-			}
-		}
+	/** Ticks since the start, as animation time from the middle of the tick **/
+	public static inline function tickTime(tick:Int):Float {
+		return (tick + 0.5) * TICK;
 	}
 }

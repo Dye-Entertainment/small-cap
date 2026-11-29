@@ -4,6 +4,12 @@
 -cp src
 -cp ../evogine/src/backend/haxe/script/library
 -main Main
+# Typed components (components.Transform, components.Enemy, ...) from the engine's and the game's
+# component templates
+--macro evogine.ecs.Components.generate("components", ["../evogine/src", "../resources/scenes/templates"])
+# The scene files name their systems; nothing else does
+--macro include("game.systems")
+--macro keep("game.systems")
 -D js-es=6
 -D analyzer-optimize
 -dce full

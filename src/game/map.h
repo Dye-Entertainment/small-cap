@@ -1,37 +1,20 @@
 #pragma once
 #include "audio/sound.h"
+#include "ecs/core/scene.h"
 #include "primitive/axis_aligned_rectangle.h"
 #include "render/renderer2d.h"
 
-// Loading areas: an evogine editor scene (resources/scenes/<name>.scene.json) for the objects and
-// the Tiled map it names for the tiles. What the objects do is up to the scripts (scripts/).
+// Areas: an evogine editor scene (resources/scenes/<name>.scene.json), loaded into the ECS, whose
+// MapInfo component names the Tiled map with the ground tiles. What the entities do is up to the
+// scripts' systems (scripts/src/game/systems).
 
 #include "compiled/warning_off.h"
 #include <string>
-#include <unordered_map>
 #include <vector>
 #include "compiled/warning_on.h"
 
 namespace smallcap
 {
-struct MapObject
-{
-    Int32 id = 0;
-    std::string type;
-    std::string name;
-    Float x = 0.0f;
-    Float y = 0.0f;
-    Float w = 0.0f;
-    Float h = 0.0f;
-    std::unordered_map<std::string, std::string> props;
-
-    const std::string &Prop(const std::string &key) const;
-    Bool Has(const std::string &key) const
-    {
-        return props.count(key) != 0;
-    }
-};
-
 struct TileInfo
 {
     std::vector<UInt8> solid;
@@ -49,7 +32,6 @@ struct Map
     Int32 height = 0;
     std::vector<UInt16> ground;
     std::vector<UInt8> solid;
-    std::vector<MapObject> objects;
     Music music = Music::NONE;
     // Dungeon maps are a grid of screen-sized rooms; the camera snaps to the current room.
     Bool rooms = false;
@@ -66,7 +48,10 @@ struct Map
 };
 
 Bool LoadTileInfo(TileInfo &info);
-Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer, Map &out);
+// The tiles for the scene already loaded into `scene` (its MapInfo entity); `name` is the area's
+Bool LoadMap(
+    const std::string &name, ecs::Scene &scene, const TileInfo &info, Renderer2D &renderer, Map &out
+);
 
 // Dungeon rooms: a grid of screen-sized rooms, numbered row by row
 Int32 RoomAt(const Map &map, Float x, Float y);

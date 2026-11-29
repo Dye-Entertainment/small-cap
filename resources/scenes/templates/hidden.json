@@ -1,0 +1,7 @@
+{
+   "name": "Hidden",
+   "properties": {},
+   "includes": [
+      "platform/types.h"
+   ]
+}

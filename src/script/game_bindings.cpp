@@ -33,27 +33,6 @@ script::Value MapToScript(const script::Runtime &runtime, const Map &loaded)
     result.Set("rooms", runtime.Boolean(loaded.rooms));
     result.Set("width", runtime.Number(loaded.width));
     result.Set("height", runtime.Number(loaded.height));
-    script::Value objects = runtime.NewArray();
-    for (size_t i = 0; i < loaded.objects.size(); ++i)
-    {
-        const MapObject &o = loaded.objects[i];
-        script::Value object = runtime.NewObject();
-        object.Set("id", runtime.Number(o.id));
-        object.Set("type", runtime.String(o.type));
-        object.Set("name", runtime.String(o.name));
-        object.Set("x", runtime.Number(o.x));
-        object.Set("y", runtime.Number(o.y));
-        object.Set("w", runtime.Number(o.w));
-        object.Set("h", runtime.Number(o.h));
-        script::Value props = runtime.NewObject();
-        for (const auto &[key, value] : o.props)
-        {
-            props.Set(key, runtime.String(value));
-        }
-        object.Set("props", props);
-        objects.Set(static_cast<UInt32>(i), object);
-    }
-    result.Set("objects", objects);
     return result;
 }
 
@@ -131,7 +110,7 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
 
     runtime.Register("smallcap.map.load", [&runtime, &bindings](const Arguments &arguments) {
         const std::string name = arguments.GetString(0);
-        if (!LoadMap(name, bindings.tileInfo, *bindings.renderer, bindings.map))
+        if (!LoadMap(name, bindings.ecs.Get(), bindings.tileInfo, *bindings.renderer, bindings.map))
         {
             return runtime.Null();
         }
@@ -143,6 +122,9 @@ void RegisterGameBindings(script::Runtime &runtime, GameBindings &bindings)
         );
         bindings.camera.SetBounds(bindings.map.PixelWidth(), bindings.map.PixelHeight());
         return MapToScript(runtime, bindings.map);
+    });
+    runtime.Register("smallcap.map.current", [&runtime, &bindings](const Arguments &) {
+        return bindings.map.name.empty() ? runtime.Null() : MapToScript(runtime, bindings.map);
     });
     runtime.Register("smallcap.map.roomAt", [&runtime, &bindings](const Arguments &arguments) {
         return runtime.Number(RoomAt(bindings.map, arguments.GetFloat(0), arguments.GetFloat(1)));

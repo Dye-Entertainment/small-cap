@@ -1,0 +1,12 @@
+{
+   "name": "Persistent",
+   "properties": {
+      "flag": {
+         "type": "Char",
+         "array_count": 48
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

@@ -1,14 +1,17 @@
 {
    "name": "Enemy",
    "properties": {
-      "kind": {
-         "type": "Char",
-         "array_count": 16,
-         "default": "\"blob\""
-      },
       "color": {
          "type": "Char",
          "array_count": 8
+      },
+      "damage": {
+         "type": "Int32",
+         "default": "1"
+      },
+      "knockback": {
+         "type": "Float",
+         "default": "2.2"
       }
    },
    "includes": [

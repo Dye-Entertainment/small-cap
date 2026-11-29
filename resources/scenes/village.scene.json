@@ -1,6 +1,20 @@
 {
   "format": "evogine-scene",
   "version": 1,
+  "systems": [
+    "game.systems.PlayerSystem",
+    "game.systems.ObjectSystem",
+    "game.systems.EffectSystem",
+    "game.systems.PickupSystem",
+    "game.systems.BreakableSystem",
+    "game.systems.NpcSystem",
+    "game.systems.ChestSystem",
+    "game.systems.SignSystem",
+    "game.systems.WarpSystem",
+    "game.systems.CollisionSystem",
+    "game.systems.RoomSystem",
+    "game.systems.RenderSystem"
+  ],
   "entities": [
     {
       "id": 1000,
@@ -186,12 +200,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -234,12 +248,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -284,12 +298,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -329,12 +343,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -389,12 +403,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Sign": {
@@ -428,12 +442,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Sign": {
@@ -653,11 +667,11 @@
         "Area": {
           "halfExtents": [
             8.0,
-            8.0
+            6.0
           ],
           "center": [
             0.0,
-            8.0
+            6.0
           ]
         },
         "Chest": {
@@ -692,11 +706,11 @@
         "Area": {
           "halfExtents": [
             8.0,
-            8.0
+            6.0
           ],
           "center": [
             0.0,
-            8.0
+            6.0
           ]
         },
         "Chest": {

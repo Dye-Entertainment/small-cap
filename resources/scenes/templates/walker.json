@@ -1,0 +1,20 @@
+{
+   "name": "Walker",
+   "properties": {
+      "speed": {
+         "type": "Float",
+         "default": "0.5"
+      },
+      "chaseSpeed": {
+         "type": "Float",
+         "default": "1"
+      },
+      "animation": {
+         "type": "Char",
+         "array_count": 16
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

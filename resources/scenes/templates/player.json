@@ -1,0 +1,84 @@
+{
+   "name": "Player",
+   "properties": {
+      "state": {
+         "type": "Int32",
+         "default": "0"
+      },
+      "t": {
+         "type": "Double",
+         "default": "0"
+      },
+      "dir": {
+         "type": "Int32",
+         "default": "0"
+      },
+      "anim": {
+         "type": "Double",
+         "default": "0"
+      },
+      "moving": {
+         "type": "Bool",
+         "default": "false"
+      },
+      "iframes": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knockX": {
+         "type": "Double",
+         "default": "0"
+      },
+      "knockY": {
+         "type": "Double",
+         "default": "0"
+      },
+      "charging": {
+         "type": "Bool",
+         "default": "false"
+      },
+      "charge": {
+         "type": "Double",
+         "default": "0"
+      },
+      "pushT": {
+         "type": "Double",
+         "default": "0"
+      },
+      "rollCooldown": {
+         "type": "Double",
+         "default": "0"
+      },
+      "rollX": {
+         "type": "Double",
+         "default": "0"
+      },
+      "rollY": {
+         "type": "Double",
+         "default": "0"
+      },
+      "scale": {
+         "type": "Double",
+         "default": "1"
+      },
+      "swingStamp": {
+         "type": "Int32",
+         "default": "0"
+      },
+      "holdItem": {
+         "type": "Char",
+         "array_count": 24
+      },
+      "feet": {
+         "type": "UInt32",
+         "default": "0"
+      },
+      "body": {
+         "type": "UInt32",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

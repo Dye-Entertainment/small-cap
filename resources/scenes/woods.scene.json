@@ -1,6 +1,26 @@
 {
   "format": "evogine-scene",
   "version": 1,
+  "systems": [
+    "game.systems.PlayerSystem",
+    "game.systems.ObjectSystem",
+    "game.systems.EffectSystem",
+    "game.systems.PickupSystem",
+    "game.systems.SeedSystem",
+    "game.systems.EnemySystem",
+    "game.systems.BlobSystem",
+    "game.systems.WalkerSystem",
+    "game.systems.PodSystem",
+    "game.systems.BreakableSystem",
+    "game.systems.ChestSystem",
+    "game.systems.SignSystem",
+    "game.systems.WarpSystem",
+    "game.systems.TriggerSystem",
+    "game.systems.StumpSystem",
+    "game.systems.CollisionSystem",
+    "game.systems.RoomSystem",
+    "game.systems.RenderSystem"
+  ],
   "entities": [
     {
       "id": 1000,
@@ -257,16 +277,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -285,6 +304,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -302,16 +326,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -330,6 +353,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -347,16 +375,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -375,6 +402,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -392,16 +424,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -420,6 +451,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -437,16 +473,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -465,6 +500,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -482,16 +522,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "g"
         },
         "Sprite": {
@@ -510,6 +549,11 @@
           "animation": "blob_g",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -527,17 +571,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "pod"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "pod_down_0",
@@ -549,6 +591,11 @@
             1.0
           ],
           "flipX": false
+        },
+        "Pod": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -566,17 +613,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "pod"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "pod_down_0",
@@ -588,6 +633,11 @@
             1.0
           ],
           "flipX": false
+        },
+        "Pod": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -605,17 +655,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "beetle"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "beetle_down_0",
@@ -632,6 +680,15 @@
           "animation": "beetle_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.5,
+          "chaseSpeed": 1.3,
+          "animation": "beetle_"
+        },
+        "Health": {
+          "hp": 3,
+          "maxHp": 3
         }
       }
     },
@@ -649,17 +706,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "beetle"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "beetle_down_0",
@@ -676,6 +731,15 @@
           "animation": "beetle_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.5,
+          "chaseSpeed": 1.3,
+          "animation": "beetle_"
+        },
+        "Health": {
+          "hp": 3,
+          "maxHp": 3
         }
       }
     },
@@ -693,17 +757,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "beetle"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "beetle_down_0",
@@ -720,6 +782,15 @@
           "animation": "beetle_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.5,
+          "chaseSpeed": 1.3,
+          "animation": "beetle_"
+        },
+        "Health": {
+          "hp": 3,
+          "maxHp": 3
         }
       }
     },
@@ -751,12 +822,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Sign": {
@@ -790,12 +861,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Sign": {
@@ -830,11 +901,11 @@
         "Area": {
           "halfExtents": [
             8.0,
-            8.0
+            6.0
           ],
           "center": [
             0.0,
-            8.0
+            6.0
           ]
         },
         "Chest": {

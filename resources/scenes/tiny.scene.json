@@ -1,6 +1,24 @@
 {
   "format": "evogine-scene",
   "version": 1,
+  "systems": [
+    "game.systems.PlayerSystem",
+    "game.systems.ObjectSystem",
+    "game.systems.EffectSystem",
+    "game.systems.PickupSystem",
+    "game.systems.EnemySystem",
+    "game.systems.BlobSystem",
+    "game.systems.WalkerSystem",
+    "game.systems.BreakableSystem",
+    "game.systems.NpcSystem",
+    "game.systems.SignSystem",
+    "game.systems.WarpSystem",
+    "game.systems.TriggerSystem",
+    "game.systems.PortalSystem",
+    "game.systems.CollisionSystem",
+    "game.systems.RoomSystem",
+    "game.systems.RenderSystem"
+  ],
   "entities": [
     {
       "id": 1000,
@@ -272,12 +290,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -317,12 +335,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Npc": {
@@ -376,17 +394,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "ant"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "ant_down_0",
@@ -403,6 +419,15 @@
           "animation": "ant_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.8,
+          "chaseSpeed": 1.2,
+          "animation": "ant_"
+        },
+        "Health": {
+          "hp": 1,
+          "maxHp": 1
         }
       }
     },
@@ -420,17 +445,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "ant"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "ant_down_0",
@@ -447,6 +470,15 @@
           "animation": "ant_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.8,
+          "chaseSpeed": 1.2,
+          "animation": "ant_"
+        },
+        "Health": {
+          "hp": 1,
+          "maxHp": 1
         }
       }
     },
@@ -464,17 +496,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "ant"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "ant_down_0",
@@ -491,6 +521,15 @@
           "animation": "ant_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.8,
+          "chaseSpeed": 1.2,
+          "animation": "ant_"
+        },
+        "Health": {
+          "hp": 1,
+          "maxHp": 1
         }
       }
     },
@@ -508,17 +547,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "ant"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "ant_down_0",
@@ -535,6 +572,15 @@
           "animation": "ant_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.8,
+          "chaseSpeed": 1.2,
+          "animation": "ant_"
+        },
+        "Health": {
+          "hp": 1,
+          "maxHp": 1
         }
       }
     },
@@ -552,17 +598,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
-        "Enemy": {
-          "kind": "ant"
-        },
+        "Enemy": {},
         "Sprite": {
           "atlas": "../textures/sprites.json",
           "sprite": "ant_down_0",
@@ -579,6 +623,15 @@
           "animation": "ant_down",
           "playing": true,
           "speed": 1.0
+        },
+        "Walker": {
+          "speed": 0.8,
+          "chaseSpeed": 1.2,
+          "animation": "ant_"
+        },
+        "Health": {
+          "hp": 1,
+          "maxHp": 1
         }
       }
     },
@@ -596,16 +649,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "b"
         },
         "Sprite": {
@@ -624,6 +676,11 @@
           "animation": "blob_b",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -641,16 +698,15 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Enemy": {
-          "kind": "blob",
           "color": "b"
         },
         "Sprite": {
@@ -669,6 +725,11 @@
           "animation": "blob_b",
           "playing": true,
           "speed": 1.0
+        },
+        "Blob": {},
+        "Health": {
+          "hp": 2,
+          "maxHp": 2
         }
       }
     },
@@ -700,12 +761,12 @@
         },
         "Area": {
           "halfExtents": [
-            8.0,
-            8.0
+            6.0,
+            5.0
           ],
           "center": [
             0.0,
-            8.0
+            5.0
           ]
         },
         "Sign": {

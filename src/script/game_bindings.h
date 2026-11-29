@@ -4,6 +4,7 @@
 #include "game/story_flags.h"
 #include "physics2d/collision_world.h"
 #include "render/renderer2d.h"
+#include "script/ecs/ecs_bindings.h"
 #include "script/script_runtime.h"
 #include "ui/game_ui.h"
 
@@ -14,11 +15,13 @@ namespace smallcap
 constexpr UInt32 TILE_CATEGORY = 1;
 
 // What the C++ side of Small Cap lends the scripts (Haxe externs in scripts/src/native/). The
-// engine's own bindings come on top: evogine.random, evogine.text and evogine.physics2d, which
-// works on `collision` here.
+// engine's own bindings come on top: evogine.random, evogine.text, evogine.ecs, which works on
+// `ecs` here, and evogine.physics2d, which works on `collision`.
 //
-//   smallcap.map.load(name)                 the area's objects; it becomes the drawn map, and the
-//                                           collision world starts over with its solid tiles
+//   smallcap.map.load(name)                 the tiles of the scene loaded into `ecs` (its MapInfo);
+//                                           it becomes the drawn map, and the collision world
+//                                           starts over with its solid tiles
+//   smallcap.map.current()                  the area loaded last, without loading it again
 //   smallcap.map.roomAt(x, y), roomBounds(room)      dungeon rooms
 //   smallcap.flags.set/has/clear, check(condition)   the story flags ("a&!b")
 //   smallcap.camera.set/follow/scrollTo/update/isScrolling/shake/x/y/maxX/apply(tick)
@@ -31,6 +34,8 @@ struct GameBindings
     Renderer2D *renderer = nullptr;
     GameUi *ui = nullptr;
     TileInfo tileInfo;
+    // The area's entities, and the scripts' (evogine.ecs)
+    script::EcsScene ecs;
     // The area loaded last, which drawTileLayer draws
     Map map;
     // 16 pixel tiles are one Box2D meter

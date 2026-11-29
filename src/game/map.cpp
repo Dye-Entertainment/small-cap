@@ -1,5 +1,7 @@
 #include "game/map.h"
 
+#include "ecs/components/map_info.h"
+#include "ecs/core/scene_view.h"
 #include "resource/asset_manager.h"
 #include "utils/logger.h"
 
@@ -7,7 +9,6 @@
 #include <algorithm>
 #include <cmath>
 #include <nlohmann/json.hpp>
-#include <utility>
 #include <vector>
 #include "compiled/warning_on.h"
 
@@ -15,36 +16,6 @@ namespace smallcap
 {
 namespace
 {
-std::string ValueToString(const nlohmann::json &value)
-{
-    if (value.is_string())
-    {
-        return value.get<std::string>();
-    }
-    if (value.is_boolean())
-    {
-        return value.get<Bool>() ? "true" : "false";
-    }
-    if (value.is_number_integer())
-    {
-        return std::to_string(value.get<Int64>());
-    }
-    if (value.is_number())
-    {
-        return std::to_string(value.get<Double>());
-    }
-    return value.dump();
-}
-
-// Object type for each game component of an editor scene entity (see resources/scenes/templates)
-constexpr std::pair<const char *, const char *> OBJECT_COMPONENTS[] = {
-    {"Spawn", "spawn"},   {"Warp", "warp"},     {"Portal", "portal"}, {"Stump", "stump"},
-    {"Trigger", "trigger"}, {"Npc", "npc"},     {"Enemy", "enemy"},   {"Sign", "sign"},
-    {"Chest", "chest"},   {"Pickup", "pickup"}, {"Door", "door"},     {"Pot", "pot"},
-    {"Block", "block"},   {"Switch", "switch"}, {"Bush", "bush"},     {"Torch", "torch"},
-};
-constexpr Int32 MAX_HIERARCHY_DEPTH = 64;
-
 // "../maps/woods.json" next to game://scenes/woods.scene.json -> game://maps/woods.json
 std::string ResolveScenePath(const std::string &path)
 {
@@ -79,121 +50,6 @@ std::string ResolveScenePath(const std::string &path)
     return resolved;
 }
 
-std::pair<Float, Float> ReadVec2(
-    const nlohmann::json &component, const char *field, const std::pair<Float, Float> &fallback
-)
-{
-    const auto it = component.find(field);
-    if (it == component.end() || !it->is_array() || it->size() < 2 || !(*it)[0].is_number() ||
-        !(*it)[1].is_number())
-    {
-        return fallback;
-    }
-    return {(*it)[0].get<Float>(), (*it)[1].get<Float>()};
-}
-
-std::string ReadText(const nlohmann::json &component, const char *field)
-{
-    const auto it = component.find(field);
-    return it != component.end() && it->is_string() ? it->get<std::string>() : std::string();
-}
-
-// Sum of the local positions up the hierarchy (map objects are never rotated or scaled)
-std::pair<Float, Float> WorldPosition(
-    const nlohmann::json &entity,
-    const std::unordered_map<Int64, const nlohmann::json *> &entities_by_id
-)
-{
-    Float x = 0.0f;
-    Float y = 0.0f;
-    const nlohmann::json *current = &entity;
-    for (Int32 depth = 0; current && depth < MAX_HIERARCHY_DEPTH; ++depth)
-    {
-        if (const auto components = current->find("components"); components != current->end())
-        {
-            const auto transform = components->find("Transform");
-            if (transform != components->end())
-            {
-                const auto [lx, ly] = ReadVec2(*transform, "localPosition", {0.0f, 0.0f});
-                x += lx;
-                y += ly;
-            }
-        }
-        const auto parent = entities_by_id.find(current->value("parent", Int64{0}));
-        current = parent == entities_by_id.end() ? nullptr : parent->second;
-    }
-    return {x, y};
-}
-
-// An entity with one of the game's object components, as the object the world spawns from
-Bool ReadSceneObject(
-    const nlohmann::json &entity,
-    const std::unordered_map<Int64, const nlohmann::json *> &entities_by_id, MapObject &out
-)
-{
-    const auto components = entity.find("components");
-    if (components == entity.end() || !components->is_object())
-    {
-        return false;
-    }
-    const nlohmann::json *type_component = nullptr;
-    for (const auto &[component, type] : OBJECT_COMPONENTS)
-    {
-        if (const auto it = components->find(component); it != components->end())
-        {
-            out.type = type;
-            type_component = &*it;
-            break;
-        }
-    }
-    if (!type_component)
-    {
-        return false;
-    }
-    out.id = static_cast<Int32>(entity.value("id", Int64{0}));
-    for (const char *source : {"", "Conditions"})
-    {
-        const nlohmann::json *fields = type_component;
-        if (*source)
-        {
-            const auto it = components->find(source);
-            if (it == components->end())
-            {
-                continue;
-            }
-            fields = &*it;
-        }
-        for (const auto &[key, value] : fields->items())
-        {
-            const std::string text = ValueToString(value);
-            if (!text.empty())
-            {
-                out.props[key] = text;
-            }
-        }
-    }
-    if (out.type == "spawn")
-    {
-        out.name = out.Prop("name");
-        out.props.erase("name");
-    }
-
-    std::pair<Float, Float> half_extents{8.0f, 8.0f};
-    std::pair<Float, Float> center{0.0f, 8.0f};
-    if (const auto area = components->find("Area"); area != components->end())
-    {
-        half_extents = ReadVec2(*area, "halfExtents", half_extents);
-        center = ReadVec2(*area, "center", center);
-    }
-    // Scene positions are game pixels with y up; the pivot sits at the bottom of the area
-    const auto [x, y] = WorldPosition(entity, entities_by_id);
-    out.w = half_extents.first * 2.0f;
-    out.h = half_extents.second * 2.0f;
-    out.x = x + center.first - half_extents.first;
-    out.y = -(y + center.second) - half_extents.second;
-    return true;
-}
-
 Music MusicFromName(const std::string &name)
 {
     if (name == "village")
@@ -209,13 +65,6 @@ Music MusicFromName(const std::string &name)
     return Music::NONE;
 }
 } // namespace
-
-const std::string &MapObject::Prop(const std::string &key) const
-{
-    static const std::string empty;
-    const auto it = props.find(key);
-    return it == props.end() ? empty : it->second;
-}
 
 Bool LoadTileInfo(TileInfo &info)
 {
@@ -250,47 +99,22 @@ Bool LoadTileInfo(TileInfo &info)
     return true;
 }
 
-Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer, Map &out)
+Bool LoadMap(
+    const std::string &name, ecs::Scene &scene, const TileInfo &info, Renderer2D &renderer, Map &out
+)
 {
-    auto scene_json = resource::AssetManager::GetInstance()->Read<nlohmann::json>(
-        resource::AssetPath("game://scenes/" + name + ".scene.json")
-    );
-    if (!scene_json.has_value() || !scene_json->Get()->contains("entities"))
-    {
-        LOGERROR("Missing scene %s", name.c_str());
-        return false;
-    }
-    const nlohmann::json &entities = (*scene_json->Get())["entities"];
-    std::unordered_map<Int64, const nlohmann::json *> entities_by_id;
-    for (const auto &entity : entities)
-    {
-        entities_by_id[entity.value("id", Int64{0})] = &entity;
-    }
-
     out = Map{};
     out.name = name;
     std::string tilemap;
-    for (const auto &entity : entities)
+    for (const auto entity : ecs::SceneView<ecs::components::MapInfo>(scene))
     {
-        const auto components = entity.find("components");
-        if (components == entity.end())
-        {
-            continue;
-        }
-        if (const auto map_info = components->find("MapInfo"); map_info != components->end())
-        {
-            tilemap = ReadText(*map_info, "tilemap");
-            out.title = ReadText(*map_info, "title");
-            out.musicName = ReadText(*map_info, "music");
-            out.music = MusicFromName(out.musicName);
-            out.rooms = map_info->value("rooms", false);
-            continue;
-        }
-        MapObject object;
-        if (ReadSceneObject(entity, entities_by_id, object))
-        {
-            out.objects.push_back(std::move(object));
-        }
+        const auto *map_info = scene.Get<ecs::components::MapInfo>(entity);
+        tilemap = map_info->tilemap;
+        out.title = map_info->title;
+        out.musicName = map_info->music;
+        out.music = MusicFromName(out.musicName);
+        out.rooms = map_info->rooms;
+        break;
     }
     if (tilemap.empty())
     {
@@ -332,8 +156,7 @@ Bool LoadMap(const std::string &name, const TileInfo &info, Renderer2D &renderer
         }
     }
     out.layer = renderer.BuildTileLayer(out.ground, out.width, out.height, info.animPartner);
-    LOGINFO("Loaded map %s (%dx%d, %zu objects)", name.c_str(), out.width, out.height,
-            out.objects.size());
+    LOGINFO("Loaded map %s (%dx%d)", name.c_str(), out.width, out.height);
     return true;
 }
 

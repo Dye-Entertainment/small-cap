@@ -1,7 +1,12 @@
 package game;
 
+import components.Actor;
+import components.Boss;
+import components.Player;
+import components.Room;
 import evogine.Engine;
 import game.Request.RequestType;
+import game.systems.BossSystem;
 import native.NativeCamera;
 import native.NativeFlags;
 import native.NativeUi;
@@ -24,7 +29,10 @@ enum abstract Phase(Int) {
 
 typedef ItemDef = {sprite:String, text:String};
 
-/** The game around the world: title, dialogs, item fanfares, warps, game over and the ending. **/
+/**
+	The game around the area being played (World, whose scene's systems run the gameplay): title,
+	dialogs, item fanfares, warps, game over and the ending.
+**/
 class Game {
 	static inline var FADE_TIME = 0.3;
 	static inline var LINE_CHARS = 34;
@@ -67,13 +75,26 @@ class Game {
 	var warpSpawn = "";
 	var currentItem = "";
 
-	/** At the title screen; `autostart` lets the test hooks skip it (SMALLCAP_AUTOSTART, SMALLCAP_MAP) **/
-	public function new(autostart:Bool) {
+	/**
+		At the title screen; `autostart` lets the test hooks skip it (SMALLCAP_AUTOSTART,
+		SMALLCAP_MAP). With `saved` (a hot reload, see save) the game goes on where it was instead.
+	**/
+	public function new(autostart:Bool, ?saved:Dynamic) {
+		if (saved != null && restore(saved)) {
+			return;
+		}
 		world.enterMap("village", "start");
 		Sfx.music("title");
 		if (autostart && (Engine.getEnv("SMALLCAP_AUTOSTART") != null || Engine.getEnv("SMALLCAP_MAP") != null)) {
 			newGame();
 		}
+	}
+
+	/** The player's Player component **/
+	var player(get, never):Player;
+
+	inline function get_player():Player {
+		return Player.on(world.player);
 	}
 
 	function newGame():Void {
@@ -82,7 +103,8 @@ class Game {
 		world.keys = 0;
 		world.bigKey = false;
 		world.hasSword = false;
-		world.player = new Player();
+		world.hp = 6;
+		world.maxHp = 6;
 		playTime = 0.0;
 		pendingItem = "";
 		pendingShrink = false;
@@ -112,8 +134,7 @@ class Game {
 		var pos = Engine.getEnv("SMALLCAP_POS");
 		if (pos != null && pos.split(",").length == 2) {
 			var parts = pos.split(",");
-			world.player.x = Std.parseFloat(parts[0]) * World.TILE;
-			world.player.y = Std.parseFloat(parts[1]) * World.TILE;
+			(world.player : Body).moveTo(Std.parseFloat(parts[0]) * World.TILE, Std.parseFloat(parts[1]) * World.TILE);
 			world.enterRoomAtPlayer();
 		}
 		updateMusic();
@@ -137,10 +158,10 @@ class Game {
 	function updateMusic():Void {
 		var desired = world.map != null ? world.map.music : "none";
 		if (world.rooms) {
-			var room = world.roomAt(world.player.x, world.player.y - 4.0);
-			for (e in world.entities) {
-				if (e.kind == Boss && e.room == room) {
-					desired = e.state == game.enemies.Boss.DYING ? "none" : "boss";
+			var room = world.playerRoom();
+			for (boss in Boss.all()) {
+				if (world.live(boss.entity) && Room.on(boss.entity).room == room) {
+					desired = Actor.on(boss.entity).state == BossSystem.DYING ? "none" : "boss";
 				}
 			}
 			if (world.hasFlag("boss_dead") && room == 1) {
@@ -185,9 +206,9 @@ class Game {
 
 	function finishDialog():Void {
 		setPhase(Play);
-		var p = world.player;
-		if (p.state == Hold) {
-			p.state = Normal;
+		var p = player;
+		if ((p.state : PState) == PState.Hold) {
+			p.state = PState.Normal;
 		}
 		p.holdItem = "";
 		if (pendingItem != "") {
@@ -199,7 +220,7 @@ class Game {
 		if (pendingShrink) {
 			pendingShrink = false;
 			setPhase(Shrink);
-			p.state = Shrink;
+			p.state = PState.Shrink;
 			Sfx.play("shrink");
 			Sfx.music("none");
 			return;
@@ -215,9 +236,9 @@ class Game {
 		var def = ITEMS.get(item);
 		setPhase(ItemGet);
 		currentItem = item;
-		var p = world.player;
-		p.state = Hold;
-		p.dir = Down;
+		var p = player;
+		p.state = PState.Hold;
+		p.dir = Dir.Down;
 		p.charging = false;
 		p.holdItem = def != null ? def.sprite : "gem_r_0";
 		world.applyItem(item);
@@ -255,7 +276,7 @@ class Game {
 				warpMap = request.map;
 				warpSpawn = request.spawn;
 				setPhase(Grow);
-				world.player.state = Grow;
+				player.state = PState.Grow;
 				Sfx.play("grow");
 				Sfx.music("none");
 			case GameOver:
@@ -287,12 +308,12 @@ class Game {
 			case Play:
 				brightness = 1.0;
 				playTime += TICK;
-				if (controls.start.pressed && world.player.state != Dead) {
+				if (controls.start.pressed && (player.state : PState) != PState.Dead) {
 					setPhase(Pause);
 					Sfx.play("menu");
 					return;
 				}
-				world.update(controls);
+				world.tick(controls);
 				updateMusic();
 				if (world.request.type != RequestType.None) {
 					handleRequest();
@@ -337,25 +358,25 @@ class Game {
 			case Shrink:
 				world.time += TICK;
 				world.tickCount++;
-				var p = world.player;
-				p.scale = Math.max(0.12, 1.0 - phaseTime / 1.3 * 0.88);
+				var body:Body = world.player;
+				player.scale = Math.max(0.12, 1.0 - phaseTime / 1.3 * 0.88);
 				if (world.tickCount % 5 == 0) {
 					var a = phaseTime * 9.0;
-					world.spawnEffect("sparkle", p.x + Math.cos(a) * 12.0, p.y - 8.0 + Math.sin(a) * 10.0, 0.3);
+					world.spawnEffect("sparkle", body.x + Math.cos(a) * 12.0, body.y - 8.0 + Math.sin(a) * 10.0, 0.3);
 				}
-				world.update(noControls);
+				world.tick(noControls);
 				if (phaseTime >= 1.7) {
 					startWarp(warpMap, warpSpawn);
 				}
 			case Grow:
 				world.time += TICK;
-				var p = world.player;
-				p.scale = 1.0 + Math.min(1.0, phaseTime / 1.2) * 1.6;
+				var body:Body = world.player;
+				player.scale = 1.0 + Math.min(1.0, phaseTime / 1.2) * 1.6;
 				if (world.tickCount % 5 == 0) {
 					var a = phaseTime * 9.0;
-					world.spawnEffect("sparkle", p.x + Math.cos(a) * 16.0, p.y - 12.0 + Math.sin(a) * 12.0, 0.3);
+					world.spawnEffect("sparkle", body.x + Math.cos(a) * 16.0, body.y - 12.0 + Math.sin(a) * 12.0, 0.3);
 				}
-				world.update(noControls);
+				world.tick(noControls);
 				if (phaseTime >= 1.5) {
 					startWarp(warpMap, warpSpawn);
 				}
@@ -363,10 +384,7 @@ class Game {
 				brightness = Math.max(0.35, 1.0 - phaseTime);
 				if (phaseTime > 1.2 && anyPressed(controls)) {
 					Sfx.play("menu");
-					var p = world.player;
-					p.hp = Std.int(Math.min(p.maxHp, 6));
-					p.iframes = 0.0;
-					p.state = Normal;
+					world.hp = Std.int(Math.min(world.maxHp, 6));
 					warpMap = world.spawnMap;
 					warpSpawn = world.spawnName;
 					world.enterMap(warpMap, warpSpawn);
@@ -411,7 +429,7 @@ class Game {
 			var sparkleTime = (world.tickCount + 6 * i + 0.5) * TICK * (4.0 / 6.0);
 			Gfx.drawAnimation("sparkle", sparkleTime, 120.0 + Math.cos(a) * (60.0 + 10.0 * Math.sin(t + i)), 62.0 + Math.sin(a) * 34.0, o);
 		}
-		Gfx.drawAnimation("sunstone", Entity.tickTime(world.tickCount), 120.0, 64.0, o);
+		Gfx.drawAnimation("sunstone", World.tickTime(world.tickCount), 120.0, 64.0, o);
 		Gfx.draw("capo_small", 106.0, 84.0 + Math.sin(t * 3.0) * 1.5, o);
 		Gfx.draw("hero_down_0", 126.0, 86.0, o);
 	}
@@ -422,10 +440,9 @@ class Game {
 
 	/** What the UI document shows (UiState in src/ui/game_ui.h) **/
 	function uiState():Dynamic {
-		var p = world.player;
 		var hearts = [];
-		for (i in 0...Std.int(p.maxHp / 2)) {
-			var value = p.hp - i * 2;
+		for (i in 0...Std.int(world.maxHp / 2)) {
+			var value = world.hp - i * 2;
 			hearts.push(value >= 2 ? "hud-heart-full" : (value == 1 ? "hud-heart-half" : "hud-heart-empty"));
 		}
 		var seconds = Std.int(playTime);
@@ -456,7 +473,7 @@ class Game {
 
 		// Dialog: typed out letter by letter; a leading "Name:" is the speaker, in gold
 		if (phase == Dialog) {
-			state.dialogTop = world.player.y - NativeCamera.y() > 100.0;
+			state.dialogTop = (world.player : Body).y - NativeCamera.y() > 100.0;
 			var text = pages[page];
 			var shown = Std.int(Math.min(Std.int(typed), text.length));
 			var visible = text.substr(0, shown);
@@ -486,48 +503,63 @@ class Game {
 		return state;
 	}
 
-	// Hot reload: where Pip stands survives a script change. The story flags live in C++ and stay
-	// as they are.
+	// Hot reload: the entities (and their colliders) stay in C++ as they are, like the story flags;
+	// the new scripts start the scene's systems again on them and take over what is kept here.
 
 	public function save():Dynamic {
-		var p = world.player;
+		var playing = phase != Title && phase != Ending && world.scene != null;
 		return {
-			playing: phase != Title && phase != Ending,
+			playing: playing,
+			scene: playing ? world.scene.path : "",
+			systems: playing ? world.scene.systemNames() : [],
 			gems: world.gems,
 			keys: world.keys,
 			bigKey: world.bigKey,
 			hasSword: world.hasSword,
-			hp: p.hp,
-			maxHp: p.maxHp,
-			map: world.mapName,
+			hp: world.hp,
+			maxHp: world.maxHp,
+			spawnMap: world.spawnMap,
 			spawn: world.spawnName,
-			x: p.x,
-			y: p.y,
-			dir: (p.dir : Int),
+			room: world.room,
+			tickCount: world.tickCount,
+			time: world.time,
 			playTime: playTime,
 			random: world.rng.state,
 		};
 	}
 
-	public function restore(state:Dynamic):Void {
+	/** Goes on playing where a save left off; false when it was not playing **/
+	function restore(state:Dynamic):Bool {
 		if (state == null || state.playing != true) {
-			return;
+			return false;
 		}
 		world.gems = state.gems;
 		world.keys = state.keys;
 		world.bigKey = state.bigKey;
 		world.hasSword = state.hasSword;
+		world.hp = state.hp;
+		world.maxHp = state.maxHp;
+		world.spawnMap = state.spawnMap;
+		world.spawnName = state.spawn;
+		world.room = state.room;
+		world.tickCount = state.tickCount;
+		world.time = state.time;
 		world.rng.state = state.random;
 		playTime = state.playTime;
-		world.enterMap(state.map, state.spawn);
-		var p = world.player;
-		p.hp = state.hp;
-		p.maxHp = state.maxHp;
-		p.x = state.x;
-		p.y = state.y;
-		p.dir = state.dir;
+		if (!world.resume(state.scene, state.systems)) {
+			return false;
+		}
+		var p = player;
+		var current:PState = p.state;
+		// Whatever the player was in the middle of (a dialog, a warp) is over
+		if (current == PState.Hold || current == PState.Shrink || current == PState.Grow) {
+			p.state = PState.Normal;
+			p.scale = 1.0;
+			p.holdItem = "";
+		}
 		world.enterRoomAtPlayer();
 		updateMusic();
 		setPhase(Play);
+		return true;
 	}
 }

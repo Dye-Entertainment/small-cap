@@ -1,0 +1,16 @@
+{
+   "name": "Lifetime",
+   "properties": {
+      "life": {
+         "type": "Double",
+         "default": "-1"
+      },
+      "duration": {
+         "type": "Double",
+         "default": "0"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}
